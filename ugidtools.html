@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>document.documentElement.classList.add('js')</script>
+  <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/playfair-display-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <title>UGIDTools · una suite per le identità digitali - Cinzia Molisano</title>
+  <meta name="description" content="UGIDTools è la suite desktop che ho costruito per il lavoro sulle identità digitali: account, smart card, badge e controlli in un'unica interfaccia. C#, .NET, Active Directory e Oracle." />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .ug-hero { background: linear-gradient(160deg, #16233f, #0f1a30); color: #fff; }
+    .ug-hero .section-kicker { color: #8fd3ff; }
+    .ug-hero .standfirst, .ug-hero .crumbs, .ug-hero .crumbs a { color: #c9d3e6; }
+    .ug-stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; padding: 0; list-style: none; }
+    .ug-stack li { padding: 6px 12px; border-radius: 999px; background: rgba(143,211,255,.14); border: 1px solid rgba(143,211,255,.35); font-size: .8rem; font-weight: 700; color: #dff2ff; }
+    .ug-features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 1.4em 0 2em; }
+    .ug-feature { padding: 20px 22px; border-radius: 18px; background: var(--surface); border: 1px solid var(--line); }
+    .ug-feature b { display: block; font-family: 'Playfair Display', serif; font-size: 1.15rem; margin-bottom: 4px; }
+    .ug-feature p { margin: 0; font-size: .95rem; line-height: 1.6; color: var(--muted); }
+    .ug-feature .ico { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+    .ug-note { font-size: .86rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; margin-top: 2em; }
+    /* Dettagli tecnici */
+    .ug-arch { list-style: none; padding: 0; margin: 1.2em 0 2.2em; display: grid; gap: 12px; }
+    .ug-arch li { padding: 16px 18px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+    .ug-arch b { font-family: 'Playfair Display', serif; display: block; margin-bottom: 3px; }
+    .ug-arch p { margin: 0; color: var(--muted); font-size: .95rem; line-height: 1.6; }
+    .ug-spec { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 1.2em 0 2.2em; font-size: .95rem; }
+    .ug-spec dt { font-weight: 700; }
+    .ug-spec dd { margin: 0; color: var(--muted); }
+    .ug-steps { margin: 1.2em 0 2.2em; padding-left: 1.2em; }
+    .ug-steps li { margin-bottom: .6em; line-height: 1.6; }
+    .ug-steps li b { font-family: 'Playfair Display', serif; }
+    .ug-figure { margin: 1.6em 0 2.2em; }
+    .ug-figure svg { width: 100%; height: auto; display: block; border-radius: 16px; }
+    .ug-cap { font-size: .86rem; color: var(--muted); margin-top: .7em; text-align: center; }
+    @media (max-width: 640px) {
+      .ug-features { grid-template-columns: 1fr; }
+      .ug-spec { grid-template-columns: 1fr; gap: 2px 0; }
+      .ug-spec dd { margin-bottom: .6em; }
+    }
+  </style>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#fcfbf9">
+  <link rel="canonical" href="https://www.cinziamolisano.it/ugidtools.html">
+  <meta property="og:title" content="UGIDTools · Cinzia Molisano">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="it_IT">
+  <meta property="og:description" content="UGIDTools è la suite desktop che ho costruito per il lavoro sulle identità digitali: account, smart card, badge e controlli in un'unica interfaccia. C#, .NET, Active Directory e Oracle.">
+  <meta property="og:url" content="https://www.cinziamolisano.it/ugidtools.html">
+  <meta property="og:image" content="https://www.cinziamolisano.it/og-cinzia.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "UGIDTools",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Windows",
+    "programmingLanguage": ["C#", ".NET"],
+    "description": "UGIDTools è la suite desktop che ho costruito per il lavoro sulle identità digitali: account, smart card, badge e controlli in un'unica interfaccia. C#, .NET, Active Directory e Oracle.",
+    "author": { "@id": "https://www.cinziamolisano.it/#cinzia" },
+    "url": "https://www.cinziamolisano.it/ugidtools.html"
+  }
+  </script>
+</head>
+<body>
+<script>try{var t=localStorage.getItem('cinzia-theme');if(t==='dark'||(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark-theme')}catch(e){}</script>
+<a class="skip-link" href="#contenuto">Vai al contenuto</a>
+<header class="navbar" id="navbar">
+  <a class="logo" href="index.html" aria-label="Cinzia Molisano, torna alla home">Cinzia<span aria-hidden="true">★</span></a>
+  <nav class="menu" id="mainMenu" aria-label="Navigazione principale">
+    <a href="index.html">HOME</a>
+    <a href="index.html#chi-sono">CHI SONO</a>
+    <a href="origin-movie.html">ORIGIN MOVIE</a>
+    <a href="libri.html">LIBRI</a>
+    <a href="scrittura.html">SCRITTURA</a>
+    <a href="informatica.html" class="active" aria-current="page">INFORMATICA</a>
+    <a href="blog.html">BLOG</a>
+    <a href="index.html#contatti">CONTATTI</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="Passa al tema scuro" aria-pressed="false" title="Tema scuro">☾</button>
+    <a class="icon-btn mail-btn" href="index.html#contatti" aria-label="Contatti" title="Contatti">✉</a>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Apri menu" aria-expanded="false" aria-controls="mainMenu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main id="contenuto" class="article-page">
+  <header class="article-hero ug-hero">
+    <div class="article-wrap">
+      <p class="crumbs"><a href="informatica.html">Informatica</a> · Progetti</p>
+      <span class="section-kicker">Progetto · Software desktop</span>
+      <h1>UGIDTools</h1>
+      <p class="standfirst">Una suite che ho scritto per il mio lavoro sulle identità digitali: tante operazioni diverse, una sola finestra.</p>
+      <ul class="ug-stack" aria-label="Tecnologie">
+        <li>C#</li><li>.NET</li><li>Windows Forms</li><li>Active Directory</li><li>Oracle</li><li>SQL</li>
+      </ul>
+    </div>
+  </header>
+
+  <article class="article-body">
+    <div class="article-wrap">
+
+<h2>Il problema</h2>
+<p>Chi gestisce identità digitali lavora con informazioni sparse tra sistemi diversi: account, gruppi, smart card, certificati, badge, autorizzazioni. Per rispondere a una richiesta, anche semplice, bisognava aprire più programmi, cercare la stessa persona in ognuno e confrontare i dati a mano.</p>
+<p>Funzionava, ma era lento. E ogni passaggio fatto a mano era un'occasione per sbagliare.</p>
+
+<h2>L'idea: un catalogo di strumenti</h2>
+<p>UGIDTools non è un unico programma che fa tutto. È un contenitore: ogni attività dell'ufficio diventa uno strumento a sé, e tutti stanno nello stesso catalogo, con la stessa navigazione e le stesse regole. Quando serve una funzione nuova, aggiungo uno strumento senza toccare gli altri.</p>
+<p>È nato come una piccola utility e cresce un pezzo alla volta, man mano che in ufficio emerge una nuova procedura da semplificare.</p>
+
+<h2>Cosa fa</h2>
+<div class="ug-features">
+  <div class="ug-feature"><span class="ico" aria-hidden="true">🔎</span><b>Ricerca in un colpo solo</b><p>Cerco una persona una volta e vedo insieme le informazioni che prima stavano in sistemi diversi.</p></div>
+  <div class="ug-feature"><span class="ico" aria-hidden="true">🪪</span><b>Smart card e badge</b><p>Le operazioni sulle smart card e sui badge, guidate passo per passo invece che a memoria.</p></div>
+  <div class="ug-feature"><span class="ico" aria-hidden="true">⚖️</span><b>Controlli incrociati</b><p>Quando due sistemi non dicono la stessa cosa, lo strumento lo mostra e aiuta a capire dove intervenire.</p></div>
+  <div class="ug-feature"><span class="ico" aria-hidden="true">🕒</span><b>Storico</b><p>Cosa è stato fatto, quando e da chi: ogni operazione lascia una traccia.</p></div>
+  <div class="ug-feature"><span class="ico" aria-hidden="true">⚙️</span><b>Procedure automatiche</b><p>Le sequenze ripetute ogni giorno diventano un pulsante, con i controlli già dentro.</p></div>
+  <div class="ug-feature"><span class="ico" aria-hidden="true">🧭</span><b>Un'interfaccia sola</b><p>Stessa grafica e stessa logica per tutti gli strumenti: chi ne usa uno sa già usare gli altri.</p></div>
+</div>
+
+<!-- SCREENSHOT: sostituire con le schermate anonimizzate
+<figure>
+  <img src="images/ugidtools/catalogo.webp" width="1200" height="750" loading="lazy" decoding="async" alt="Il catalogo degli strumenti di UGIDTools">
+  <figcaption>Il catalogo degli strumenti. Schermata con dati di prova.</figcaption>
+</figure>
+-->
+
+<h2>Com'è fatto</h2>
+<p>È un'applicazione desktop per Windows, scritta in C# con .NET e Windows Forms. Dietro l'interfaccia il codice è organizzato a livelli: ogni parte ha un compito solo, e si può cambiare senza toccare le altre. È questa divisione che permette alla suite di crescere senza diventare ingestibile.</p>
+
+<figure class="ug-figure" role="img" aria-label="Schema dell'architettura a livelli di UGIDTools: in cima il catalogo e la navigazione con le aree di lavoro, poi la presentazione in Windows Forms, i servizi con la logica, e sotto l'accesso ai dati verso il database Oracle e Active Directory; alla base i servizi trasversali.">
+  <svg viewBox="0 0 760 452" xmlns="http://www.w3.org/2000/svg" font-family="Inter, system-ui, sans-serif">
+    <defs>
+      <marker id="ugArr" markerWidth="9" markerHeight="9" refX="5.5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#8fd3ff"/></marker>
+    </defs>
+    <!-- Catalogo -->
+    <rect x="30" y="14" width="700" height="52" rx="14" fill="#16233f" stroke="#2b3f63"/>
+    <text x="50" y="38" fill="#ffffff" font-size="15" font-weight="700">Catalogo e navigazione</text>
+    <text x="50" y="56" fill="#c9d3e6" font-size="11.5">tiene l'elenco degli strumenti e apre quello giusto</text>
+    <!-- Aree -->
+    <g font-size="11" font-weight="700" fill="#dff2ff" text-anchor="middle">
+      <rect x="40" y="78" width="158" height="26" rx="13" fill="#1f3357" stroke="#8fd3ff"/><text x="119" y="95">Badge e Smart Card</text>
+      <rect x="208" y="78" width="158" height="26" rx="13" fill="#1f3357" stroke="#8fd3ff"/><text x="287" y="95">Servizi</text>
+      <rect x="376" y="78" width="158" height="26" rx="13" fill="#1f3357" stroke="#8fd3ff"/><text x="455" y="95">Utenti</text>
+      <rect x="544" y="78" width="158" height="26" rx="13" fill="#1f3357" stroke="#8fd3ff"/><text x="623" y="95">UGID</text>
+    </g>
+    <line x1="380" y1="106" x2="380" y2="126" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ugArr)"/>
+    <!-- Presentazione -->
+    <rect x="30" y="130" width="700" height="58" rx="14" fill="#16233f" stroke="#2b3f63"/>
+    <text x="50" y="155" fill="#ffffff" font-size="15" font-weight="700">Presentazione · Windows Forms</text>
+    <text x="50" y="174" fill="#c9d3e6" font-size="11.5">finestra base condivisa: lavoro in background, messaggi, conferme, log</text>
+    <line x1="380" y1="188" x2="380" y2="208" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ugArr)"/>
+    <!-- Servizi -->
+    <rect x="30" y="212" width="700" height="54" rx="14" fill="#16233f" stroke="#2b3f63"/>
+    <text x="50" y="236" fill="#ffffff" font-size="15" font-weight="700">Servizi · logica e controlli</text>
+    <text x="50" y="254" fill="#c9d3e6" font-size="11.5">le regole dell'operazione, separate dall'interfaccia</text>
+    <!-- split verso accesso dati -->
+    <line x1="380" y1="266" x2="380" y2="282" stroke="#8fd3ff" stroke-width="2"/>
+    <line x1="200" y1="282" x2="560" y2="282" stroke="#8fd3ff" stroke-width="2"/>
+    <line x1="200" y1="282" x2="200" y2="300" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ugArr)"/>
+    <line x1="560" y1="282" x2="560" y2="300" stroke="#8fd3ff" stroke-width="2" marker-end="url(#ugArr)"/>
+    <!-- Accesso dati -->
+    <rect x="30" y="304" width="340" height="62" rx="14" fill="#13203a" stroke="#8fd3ff"/>
+    <text x="50" y="330" fill="#ffffff" font-size="14" font-weight="700">Repository</text>
+    <text x="50" y="350" fill="#8fd3ff" font-size="12">→ database Oracle</text>
+    <rect x="390" y="304" width="340" height="62" rx="14" fill="#13203a" stroke="#8fd3ff"/>
+    <text x="410" y="330" fill="#ffffff" font-size="14" font-weight="700">Servizio directory</text>
+    <text x="410" y="350" fill="#8fd3ff" font-size="12">→ Active Directory</text>
+    <!-- Trasversali -->
+    <rect x="30" y="392" width="700" height="44" rx="14" fill="#1f3357" stroke="#2b3f63"/>
+    <text x="380" y="419" fill="#dff2ff" font-size="12.5" text-anchor="middle">Trasversali · registro operazioni · gestione errori · configurazione</text>
+  </svg>
+  <figcaption class="ug-cap">L'architettura a livelli: dal catalogo degli strumenti fino ai dati, con i servizi comuni alla base.</figcaption>
+</figure>
+
+<ul class="ug-arch">
+  <li><b>Presentazione</b><p>Le schermate, in Windows Forms. Tutti gli strumenti ereditano da una stessa finestra base, che offre le cose comuni: eseguire un'operazione lunga senza bloccare l'interfaccia, mostrare stato ed errori in modo uniforme, chiedere conferma prima delle azioni delicate, scrivere nel registro. Chi crea uno strumento parte già con tutto questo.</p></li>
+  <li><b>Navigazione e catalogo</b><p>Due servizi dedicati: uno tiene l'elenco degli strumenti disponibili, l'altro apre quello giusto quando lo si sceglie. Aggiungere uno strumento significa registrarlo nel catalogo, non riscrivere la navigazione.</p></li>
+  <li><b>Servizi</b><p>La logica vera e propria: cosa fa ogni operazione e con quali controlli. È qui che vivono le regole del dominio, separate dall'interfaccia che le mostra.</p></li>
+  <li><b>Accesso ai dati</b><p>I repository parlano con il database (Oracle); un servizio separato si occupa della directory aziendale (Active Directory). L'interfaccia non sa come sono fatti i dati sotto: li chiede a questi, e basta cambiare qui se cambia la sorgente.</p></li>
+  <li><b>Trasversali</b><p>Registro delle operazioni, gestione degli errori, configurazione: cose che servono a tutti gli strumenti e stanno in un posto solo, non copiate in ognuno.</p></li>
+</ul>
+
+<h2>Lo stack</h2>
+<dl class="ug-spec">
+  <dt>Linguaggio</dt><dd>C#</dd>
+  <dt>Piattaforma</dt><dd>.NET</dd>
+  <dt>Interfaccia</dt><dd>Windows Forms (applicazione desktop Windows)</dd>
+  <dt>Database</dt><dd>Oracle, tramite il provider gestito ADO.NET</dd>
+  <dt>Directory</dt><dd>Active Directory, tramite System.DirectoryServices</dd>
+  <dt>Documenti</dt><dd>Generazione di PDF, con possibilità di protezione tramite password</dd>
+  <dt>Notifiche</dt><dd>Invio e-mail via SMTP, quando l'operazione lo prevede</dd>
+  <dt>Struttura progetto</dt><dd>Formato SDK-style, codice a livelli (presentazione, servizi, accesso ai dati)</dd>
+</dl>
+
+<h2>Anatomia di uno strumento</h2>
+<p>Il bello di un catalogo è che tutti i pezzi si montano allo stesso modo. Uno strumento nuovo è fatto sempre di quattro parti:</p>
+<ol class="ug-steps">
+  <li><b>Una schermata</b> che eredita dalla finestra base, quindi senza riscrivere le cose comuni (lavoro in background, messaggi, conferme, log).</li>
+  <li><b>Un servizio</b> con la logica dell'operazione e i suoi controlli, indipendente dall'interfaccia.</li>
+  <li><b>Una voce nel catalogo</b>, così lo strumento compare dove deve, con il suo titolo e la sua categoria.</li>
+  <li><b>Un punto di accesso</b> nella navigazione, che lo apre quando lo si sceglie.</li>
+</ol>
+<p>Questo vuol dire che il grosso del lavoro, quando aggiungo una funzione, è capire la procedura: il codice di contorno è già pronto e uguale per tutti.</p>
+
+<h2>Sicurezza e tracciabilità</h2>
+<p>Uno strumento che tocca credenziali e accessi non può limitarsi a "funzionare". Alcune regole valgono per tutta la suite:</p>
+<ul class="ug-steps">
+  <li><b>Permessi di chi esegue</b>: ogni operazione rispetta ciò che l'operatore è autorizzato a fare; lo strumento non è una scorciatoia per saltare i controlli.</li>
+  <li><b>Tracciabilità</b>: ogni operazione lascia una traccia — cosa, quando, da chi — così si può sempre ricostruire quello che è successo.</li>
+  <li><b>Dati sensibili protetti</b>: quando un'operazione produce informazioni riservate, l'output può essere cifrato e protetto da password, comunicata separatamente.</li>
+  <li><b>Controlli prima dell'azione</b>: le operazioni delicate chiedono conferma e verificano le condizioni prima di procedere.</li>
+</ul>
+
+<h2>"Funziona" non basta</h2>
+<p>Dietro queste regole c'è un'idea semplice: uno strumento che tocca credenziali e accessi deve funzionare nel modo giusto, non solo funzionare. È la differenza tra rendere un lavoro più veloce e renderlo più fragile. Automatizzare non vuol dire scorciare.</p>
+<blockquote>Se un computer può farlo, perché farlo trenta volte?</blockquote>
+
+<h2>Cosa mi ha insegnato</h2>
+<p>Il codice è stato la parte più facile. La parte difficile è stata capire le procedure: quali passaggi servivano davvero e quali erano solo abitudine, e come trasformarli in pochi clic comprensibili anche per chi non le conosce a memoria. Ho scritto di questo metodo in <a href="blog-dal-problema-allo-strumento.html">Dal problema allo strumento</a>.</p>
+
+<p class="ug-note">UGIDTools è uno strumento interno: per riservatezza qui non compaiono nomi di sistemi o dati reali, e le schermate usano dati di prova.</p>
+
+    </div>
+  </article>
+
+  <section class="article-end">
+    <div class="article-wrap">
+      <div class="article-cta"><p><strong>Altri progetti nel laboratorio digitale.</strong> Strumenti nati da esigenze reali.</p><a class="btn btn-primary" href="informatica.html">Entra nel laboratorio →</a></div>
+      <h2>Da leggere anche</h2>
+      <div class="article-next">
+        <a href="blog-dal-problema-allo-strumento.html"><small>Blog</small><b>Dal problema allo strumento</b></a>
+        <a href="it-happens.html"><small>IT Happens</small><b>Storie (quasi) vere dall'assistenza informatica</b></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a class="logo" href="index.html">Cinzia<span aria-hidden="true">★</span></a>
+        <p>Tra codice e storie.<br>Tra dati e immaginazione.</p>
+      </div>
+      <nav class="footer-col" aria-label="Libri">
+        <h2>Libri</h2>
+        <ul>
+          <li><a href="origin-movie.html">Origin Movie</a></li>
+          <li><a href="zombetta-e-geko.html">Zombetta e Geko</a></li>
+          <li><a href="libri.html">Tutti i miei libri</a></li>
+          <li><a href="origin-movie.html#incontri">Incontri e scuole</a></li>
+          <li><a href="origin-movie.html#fascicoli">I Bob Files</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Scrittura">
+        <h2>Scrittura</h2>
+        <ul>
+          <li><a href="scrittura.html">Scrittura</a></li>
+          <li><a href="urania.html">Urania</a></li>
+          <li><a href="zombetta-e-geko.html">Zombetta e Geko</a></li>
+          <li><a href="blog.html">Blog</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Informatica">
+        <h2>Informatica</h2>
+        <ul>
+          <li><a href="informatica.html">Laboratorio digitale</a></li>
+          <li><a href="ugidtools.html">UGIDTools</a></li>
+          <li><a href="it-happens.html">IT Happens</a></li>
+          <li><a href="urania-live-translator.html">Urania Live Translator</a></li>
+          <li><a href="competenze.html">Competenze</a></li>
+          <li><a href="cv.html">Curriculum</a></li>
+        </ul>
+      </nav>
+      <nav class="footer-col" aria-label="Passioni e contatti">
+        <h2>Passioni</h2>
+        <ul>
+          <li><a href="cartoni-e-action-figure.html">Cartoni e action figure</a></li>
+          <li><a href="collezione.html">La mia collezione</a></li>
+          <li><a href="https://www.uraniainviaggio.it/">Urania in Viaggio ↗</a></li>
+          <li><a href="https://www.instagram.com/cinzia.originmovie/" rel="me noopener" target="_blank">Instagram ↗</a></li>
+          <li><a href="https://www.tiktok.com/@cinzia.originmovie" rel="me noopener" target="_blank">TikTok ↗</a></li>
+          <li><a href="https://www.youtube.com/@ZombettaGeko" rel="noopener" target="_blank">YouTube ↗</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <small>© <span data-year>2026</span> Cinzia Molisano · Fatto con curiosità e un po' di caffè.</small>
+      <small><a href="mailto:cinziamweb@gmail.com">cinziamweb@gmail.com</a></small>
+    </div>
+  </div>
+</footer>
+<script src="script.js"></script>
+</body>
+</html>
