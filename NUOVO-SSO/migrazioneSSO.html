@@ -1732,7 +1732,7 @@ code, .mono {
             <li class="spec-item">
               <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
               <div>
-                <strong>Modulo di provisioning da IDM:</strong> import iniziale e allineamento continuo. IDM resta la fonte autorevole di sicurezza.
+                <strong>Alimentazione del vault (IDM + UGIDTools):</strong> IDM provisiona le app integrate; per le app manuali si riusa il caricamento già presente in UGIDTools. Il travaso iniziale avviene dal vault Bit4ID.
               </div>
             </li>
           </ul>
@@ -1754,6 +1754,63 @@ code, .mono {
           </div>
 
           <div id="recovery-detail" class="arch-fact" style="background-color: var(--surface-container);"></div>
+        </div>
+      </div>
+
+      <!-- Opzioni integrabili: build vs buy -->
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <div>
+            <span class="index-num">OPZIONI SSO INTEGRABILI · BUILD VS BUY</span>
+            <h4 class="subpanel-title">midPoint alimenta l'SSO, ma non lo è: come coprire le tre categorie</h4>
+          </div>
+          <span class="status-badge status-badge--info">Scelta di impianto</span>
+        </div>
+
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+          midPoint è identity governance e provisioning, <strong>non</strong> un server di autenticazione: resta la <strong>fonte</strong> che alimenta un Identity Provider e/o un ESSO. Ogni categoria si risolve con tecnologia standard, lasciando lo sviluppo custom solo dove serve davvero.
+        </p>
+
+        <div class="dossier-table-wrap">
+          <table class="dossier-table">
+            <thead>
+              <tr><th>Categoria applicazioni</th><th>Soluzione integrabile</th><th>Natura</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Moderne (OIDC / SAML)</td>
+                <td>Identity Provider: <strong>Keycloak</strong> (open source) oppure <strong>Entra ID / ADFS</strong></td>
+                <td><span class="status-badge status-badge--positive">Configurazione</span></td>
+              </tr>
+              <tr>
+                <td>Di dominio (Kerberos / IWA)</td>
+                <td>Logon Windows nativo con smart card (PKINIT) — nessun server aggiuntivo</td>
+                <td><span class="status-badge status-badge--positive">Già incluso</span></td>
+              </tr>
+              <tr>
+                <td>Legacy solo user + password</td>
+                <td><strong>Build:</strong> Vault Modello B &nbsp;·&nbsp; <strong>Buy:</strong> ESSO (Imprivata, Soffid, One Identity)</td>
+                <td><span class="status-badge status-badge--warning">Decisione build vs buy</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="two-col-asymmetric" style="grid-template-columns: 1fr 1fr;">
+          <div class="arch-fact" style="background-color: var(--background);">
+            <span class="arch-fact-label">Build · Vault Modello B</span>
+            <div class="arch-fact-title">Costruito in casa</div>
+            <p class="arch-fact-desc">Controllo totale, zero licenze, riusa smart card e UGIDTools (la parte manuale è già pronta). In carico a voi lo sviluppo e la manutenzione del motore di iniezione delle credenziali.</p>
+          </div>
+          <div class="arch-fact" style="background-color: var(--background);">
+            <span class="arch-fact-label">Buy · ESSO sanitario (es. Imprivata)</span>
+            <div class="arch-fact-title">Prodotto pronto</div>
+            <p class="arch-fact-desc">Replica LoginAssistant: un agente proietta le credenziali nelle app legacy / client-server / web, con tap-and-go via badge/smart card, MFA e fast user switching. A fronte di licenza e di un nuovo fornitore.</p>
+          </div>
+        </div>
+
+        <div class="blocker-note" style="background-color: var(--secondary-container); color: var(--on-secondary-container);">
+          In tutti i casi midPoint resta la fonte che provisiona utenti e ruoli verso l'IdP e/o l'ESSO. Kerberos e un IdP (Keycloak/Entra) possono anche lavorare insieme, portando l'identità di dominio alle app web.
         </div>
       </div>
     </article>
@@ -2114,8 +2171,8 @@ const RECOVERY_SCENARIOS = [
   },
   {
     title: `Emergenza / Perdita totale`,
-    badge: `Rete di sicurezza IDM`,
-    desc: `IDM resta sempre la fonte primaria delle credenziali applicative: nel caso estremo il vault può essere ri-popolato direttamente dal modulo di provisioning IDM.`
+    badge: `Rete di sicurezza`,
+    desc: `Il vault non è mai l'unico depositario: per le app integrate IDM può ri-provisionare le credenziali verso il vault, per quelle manuali si re-inseriscono da UGIDTools.`
   }
 ];
 
@@ -2305,17 +2362,17 @@ const COMPONENTS = [
   },
   {
     id: `sw-sso-import`,
-    name: `Modulo import & provisioning da IDM`,
+    name: `Alimentazione & provisioning del Vault SSO`,
     type: `software`,
     typeLabel: `Software`,
     pillar: `sso`,
     pillarLabel: `SSO Modello B`,
     status: `to-build`,
-    statusLabel: `Da sviluppare`,
+    statusLabel: `Parte manuale già in UGIDTools`,
     pilotSso: true,
-    summary: `Connettore di alimentazione iniziale e sincronizzazione continua tra IDM e il nuovo Vault SSO.`,
-    details: `Sostituisce il flusso IDM→Bit4ID (oggi su sso182.oorrbg.local:3443) e funge da rete di sicurezza per eventuale ri-popolamento.`,
-    dependency: `Allineamento con il team IDM.`
+    summary: `Due ingressi nel vault — IDM per le app integrate, UGIDTools per quelle manuali — più il travaso iniziale dal vault Bit4ID.`,
+    details: `App integrate con IDM: IDM continua a creare e aggiornare le credenziali, puntando all'API compatibile esposta dal nuovo vault. App manuali: la funzione di caricamento credenziali già presente in UGIDTools (oggi usata per inserirle a mano) viene ripuntata sul nuovo vault. Travaso iniziale: le credenziali esistenti si estraggono dal vault Bit4ID — dove oggi convivono entrambe le origini — e si cifrano nel nuovo vault.`,
+    dependency: `App integrate: allineamento con il team IDM sull'API. App manuali: ripuntamento del modulo di caricamento già esistente in UGIDTools.`
   },
   {
     id: `pki-sso-certs`,
