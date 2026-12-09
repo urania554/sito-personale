@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="narrative">
+<meta name="design-style" content="briefing">
+<title>Dismissione Bit4ID — Piano Tecnico Completo</title>
+<meta name="claude:search" content="Pagina web interattiva del piano tecnico per dismettere il sistema Bit4ID in ospedale. Riassume i tre pilastri: strong authentication per l'accesso ai PC, postazione di emissione smart card e Single Sign-On. Include un diagramma architetturale attuale/target commutabile, un simulatore del messaggio IDM, un classificatore delle applicazioni SSO e un inventario hardware e software filtrabile. È un briefing esecutivo da consultare e condividere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* 1. Briefing style tokens */
+  --background: #faf9f5;
+  --surface-container-low: #ffffff;
+  --surface-container: #f1efe8;
+  --surface-container-high: #e6e2d6;
+
+  /* Ink */
+  --on-surface: #17181a;
+  --on-surface-variant: #56585c;
+
+  /* Rules */
+  --outline: #17181a;
+  --outline-variant: #dedad0;
+  --control-border: #c8c4b8;
+
+  /* Accents */
+  --primary: #17181a;
+  --on-primary: #faf9f5;
+  --primary-container: #f2b705;
+  --on-primary-container: #17181a;
+  --secondary: #1f4e5f;
+  --secondary-container: #e4eef2;
+  --on-secondary-container: #163a47;
+  --tertiary: #785008;
+  --tertiary-container: #f5e6c4;
+  --error: #b42318;
+  --error-container: #fbeae8;
+  --on-error: #ffffff;
+
+  /* Data series */
+  --data-1: #1f4e5f;
+  --data-2: #d99000;
+  --data-3: #2b6e52;
+  --data-4: #b84a39;
+  --data-context: #c4bfb2;
+
+  /* Fonts */
+  --font-headline: 'Source Serif 4', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-label: 'Geist Mono', monospace;
+
+  /* Shape */
+  --rounded: 0.25rem;
+  --rounded-lg: 0.375rem;
+  --rounded-full: 0.25rem;
+  --badge-radius: 0.125rem;
+
+  /* Style effects */
+  --section-rule: 1.5px solid var(--outline);
+  --card-border: 1px solid var(--outline-variant);
+  --control-rule: 1px solid var(--control-border);
+  --heading-tracking: -0.02em;
+  --label-tracking: 0.08em;
+  --shadow-elevated: 0 8px 24px rgb(23 24 26 / 0.08);
+  --shadow-seg: 0 1px 2px rgb(23 24 26 / 0.08);
+
+  /* 3. Shared design foundation tokens */
+  --positive: #2b6e52;
+  --positive-container: #e3f1ea;
+  --warning: #8f5700;
+  --warning-container: #f7ebd2;
+  --focus: #1f4e5f;
+
+  /* Type scale (Narrative) */
+  --display-size: clamp(2.5rem, 1.4rem + 3.6vw, 4.125rem);
+  --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+  --subhead-size: clamp(1.1875rem, 1.05rem + 0.45vw, 1.4rem);
+  --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --label-size: 0.75rem;
+  --pill-size: 0.6875rem;
+
+  /* Spacing scale (4pt base) */
+  --space-2xs: 0.1875rem;
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 5.5rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+
+.page-grid {
+  display: grid;
+  gap: var(--space-2xl);
+  padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+  max-width: 1200px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Typography helpers */
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-headline);
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
+  color: var(--on-surface);
+}
+p { margin: 0; max-width: 68ch; }
+ul, ol { margin: 0; padding-left: var(--space-lg); }
+li + li { margin-top: var(--space-xs); }
+
+code, .mono {
+  font-family: var(--font-label);
+  font-size: 0.9em;
+  background-color: var(--surface-container);
+  color: var(--on-surface);
+  padding: 0 var(--space-xs);
+  border-radius: var(--badge-radius);
+}
+
+/* Dossier section bars & pills */
+.dossier-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  border-bottom: var(--section-rule);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+.dossier-bar-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.dossier-pill {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--primary-container);
+  color: var(--on-primary-container);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: var(--pill-size);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--badge-radius);
+  line-height: 1.4;
+}
+.dossier-meta {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* Status badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-family: var(--font-label);
+  font-size: var(--pill-size);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--badge-radius);
+  white-space: nowrap;
+}
+.status-badge--positive {
+  background-color: var(--positive-container);
+  color: var(--positive);
+}
+.status-badge--warning {
+  background-color: var(--warning-container);
+  color: var(--warning);
+}
+.status-badge--error {
+  background-color: var(--error-container);
+  color: var(--error);
+}
+.status-badge--info {
+  background-color: var(--secondary-container);
+  color: var(--on-secondary-container);
+}
+.status-badge--gold {
+  background-color: var(--tertiary-container);
+  color: var(--tertiary);
+}
+.status-badge--neutral {
+  background-color: var(--surface-container);
+  color: var(--on-surface-variant);
+}
+
+.status-dot {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+/* Hero / Masthead */
+.hero-header {
+  display: grid;
+  gap: var(--space-md);
+}
+.hero-title {
+  font-size: var(--display-size);
+  line-height: 1.06;
+  max-width: 22ch;
+}
+.standfirst {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--subhead-size);
+  line-height: 1.4;
+  color: var(--secondary);
+  max-width: 62ch;
+}
+
+/* Quick-jump dossier index */
+.jump-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+}
+.jump-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: 0 var(--space-md);
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  text-decoration: none;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.jump-link:hover {
+  background-color: var(--surface-container);
+  border-color: var(--outline);
+}
+.jump-link .index-num {
+  color: var(--secondary);
+  font-weight: 600;
+}
+
+/* Figure cards & grid */
+.card-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  gap: var(--space-lg);
+}
+
+.figure-card {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+.figure-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.index-num {
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--label-size);
+  color: var(--secondary);
+  letter-spacing: 0.04em;
+}
+.figure-card-title {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.figure-card-metric {
+  font-family: var(--font-headline);
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.15;
+  color: var(--on-surface);
+}
+.figure-card-copy {
+  font-size: 0.9375rem;
+  color: var(--on-surface-variant);
+  line-height: 1.55;
+}
+.figure-card-foot {
+  margin-top: auto;
+  padding-top: var(--space-sm);
+  border-top: var(--card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+.card-anchor {
+  color: var(--secondary);
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+}
+.card-anchor:hover {
+  text-decoration: underline;
+}
+
+/* Aside / Dependency banner */
+.aside-box {
+  background-color: var(--surface-container);
+  border-top: var(--section-rule);
+  border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.aside-split {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: var(--space-lg);
+  align-items: center;
+}
+.aside-title {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin-bottom: var(--space-xs);
+}
+.aside-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  border: var(--control-rule);
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.btn-primary {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+}
+.btn-secondary {
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+  border-color: var(--control-border);
+}
+.btn-secondary:hover {
+  background-color: var(--surface-container-high);
+}
+.btn-secondary[aria-pressed="true"],
+.btn-secondary.is-active {
+  background-color: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+/* Section headlines */
+.section-block {
+  display: grid;
+  gap: var(--space-lg);
+}
+.section-head-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.section-title {
+  font-size: var(--headline-size);
+  line-height: 1.12;
+}
+.section-deck {
+  font-size: 1.0625rem;
+  color: var(--secondary);
+  font-weight: 500;
+  max-width: 65ch;
+}
+
+/* Segmented controls */
+.segmented-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  background-color: var(--surface-container);
+  padding: var(--space-xs);
+  border-radius: var(--rounded);
+  border: var(--card-border);
+}
+.seg-btn {
+  min-height: 2.75rem;
+  padding: var(--space-xs) var(--space-md);
+  border: 0;
+  border-radius: var(--badge-radius);
+  background-color: transparent;
+  color: var(--on-surface-variant);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+}
+.seg-btn:hover {
+  color: var(--on-surface);
+  background-color: var(--surface-container-high);
+}
+.seg-btn[aria-pressed="true"] {
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--shadow-seg);
+}
+
+/* Interactive Architecture Diagram Panel */
+.arch-panel {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-lg);
+}
+.arch-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--card-border);
+}
+.arch-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+}
+.arch-svg {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  height: auto;
+}
+.arch-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.arch-fact {
+  background-color: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+.arch-fact-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.arch-fact-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.arch-fact-desc {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.5;
+}
+
+/* Pillar Sections */
+.pillar-block {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl);
+  display: grid;
+  gap: var(--space-lg);
+}
+.pillar-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--section-rule);
+}
+.pillar-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  color: var(--secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: var(--space-xs);
+}
+.pillar-title {
+  font-size: clamp(1.5rem, 1.15rem + 1.1vw, 2rem);
+  line-height: 1.15;
+}
+.pillar-lead {
+  color: var(--on-surface-variant);
+  max-width: 68ch;
+  margin-top: var(--space-xs);
+}
+
+.two-col-asymmetric {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+.subpanel {
+  background-color: var(--background);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.subpanel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.subpanel-title {
+  font-family: var(--font-headline);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Checklists & tables */
+.spec-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: var(--space-sm);
+}
+.spec-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-sm);
+  align-items: start;
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--card-border);
+}
+.spec-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.spec-icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.125rem;
+  color: var(--secondary);
+  flex-shrink: 0;
+}
+.spec-icon--ok { color: var(--positive); }
+.spec-icon--warn { color: var(--warning); }
+
+.dossier-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+.dossier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.dossier-table th {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--section-rule);
+  white-space: nowrap;
+}
+.dossier-table td {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: var(--card-border);
+  vertical-align: top;
+}
+.dossier-table tr:last-child td {
+  border-bottom: 0;
+}
+
+/* Interactive Payload / Pipeline Inspector (Pillar 2) */
+.pipeline-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.step-btn {
+  text-align: left;
+  min-height: 2.75rem;
+  padding: var(--space-sm) var(--space-md);
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-2xs);
+  transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+}
+.step-btn:hover {
+  border-color: var(--outline);
+}
+.step-btn[aria-pressed="true"] {
+  background-color: var(--secondary-container);
+  border-color: var(--secondary);
+}
+.step-btn-num {
+  font-family: var(--font-label);
+  font-size: var(--pill-size);
+  font-weight: 600;
+  color: var(--secondary);
+}
+.step-btn-name {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--on-surface);
+}
+
+.payload-box {
+  background-color: var(--surface-container);
+  border-left: 3px solid var(--secondary);
+  border-radius: 0 var(--rounded) var(--rounded) 0;
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-sm);
+}
+.payload-pre {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--on-surface);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.payload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  align-items: end;
+}
+
+/* Form controls */
+.field-group {
+  display: grid;
+  gap: var(--space-xs);
+}
+.field-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+}
+.field-input,
+.field-select {
+  height: 2.75rem;
+  padding: 0 var(--space-md);
+  background-color: var(--surface-container-low);
+  color: var(--on-surface);
+  border: var(--control-rule);
+  border-radius: var(--rounded);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+}
+.field-select {
+  padding-right: var(--space-xl);
+}
+
+/* SSO Decision Classifier & Recovery Simulator (Pillar 3) */
+.classifier-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: var(--space-sm);
+}
+.choice-card {
+  text-align: left;
+  padding: var(--space-md);
+  min-height: 2.75rem;
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+  transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.choice-card:hover {
+  border-color: var(--outline);
+}
+.choice-card[aria-pressed="true"] {
+  background-color: var(--secondary-container);
+  border-color: var(--secondary);
+}
+.choice-card-kicker {
+  font-family: var(--font-label);
+  font-size: var(--pill-size);
+  text-transform: uppercase;
+  color: var(--secondary);
+  font-weight: 600;
+}
+.choice-card-title {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--on-surface);
+}
+.decision-output {
+  background-color: var(--surface-container);
+  border-top: var(--section-rule);
+  padding: var(--space-md);
+  border-radius: 0 0 var(--rounded) var(--rounded);
+  display: grid;
+  gap: var(--space-sm);
+}
+
+/* Blocking Dependencies Spotlight */
+.blocker-card {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-top: 3px solid var(--error);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+  align-content: start;
+}
+.blocker-card--ca {
+  border-top-color: var(--data-2);
+}
+.blocker-card--idm {
+  border-top-color: var(--data-1);
+}
+.blocker-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.blocker-note {
+  background-color: var(--positive-container);
+  color: var(--positive);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Next Steps Roadmap */
+.roadmap-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.roadmap-item {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded);
+  padding: var(--space-md);
+  display: grid;
+  gap: var(--space-xs);
+  align-content: start;
+}
+
+/* Hardware & Software Explorer */
+.filter-bar {
+  background-color: var(--surface-container);
+  border-top: var(--section-rule);
+  border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+}
+.filter-controls-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: var(--space-md);
+  align-items: end;
+}
+.summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-top: var(--space-sm);
+  border-top: var(--card-border);
+}
+.summary-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-lg);
+}
+.summary-kpi {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+.summary-kpi-num {
+  font-family: var(--font-headline);
+  font-size: 1.5rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.summary-kpi-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+  text-transform: uppercase;
+}
+
+.explorer-layout {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: var(--space-lg);
+  align-items: start;
+}
+.component-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-md);
+}
+.comp-card {
+  text-align: left;
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-md);
+  cursor: pointer;
+  display: grid;
+  gap: var(--space-sm);
+  align-content: start;
+  transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+}
+.comp-card:hover {
+  border-color: var(--outline);
+}
+.comp-card[aria-pressed="true"] {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 2px var(--secondary);
+}
+.comp-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+.comp-card-name {
+  font-family: var(--font-headline);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--on-surface);
+  line-height: 1.25;
+}
+.comp-card-sub {
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  line-height: 1.45;
+}
+.comp-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+}
+
+.inspector-panel {
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-top: var(--section-rule);
+  border-radius: 0 0 var(--rounded-lg) var(--rounded-lg);
+  padding: var(--space-lg);
+  display: grid;
+  gap: var(--space-md);
+  position: sticky;
+  top: var(--space-lg);
+}
+.inspector-kv {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-sm);
+  border-top: var(--card-border);
+}
+.inspector-row {
+  display: grid;
+  gap: var(--space-2xs);
+}
+.inspector-key {
+  font-family: var(--font-label);
+  font-size: var(--pill-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--on-surface-variant);
+}
+.inspector-val {
+  font-size: 0.9375rem;
+  color: var(--on-surface);
+  font-weight: 500;
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-xl);
+  display: grid;
+  gap: var(--space-sm);
+  justify-items: start;
+}
+
+/* Footer colophon */
+.colophon {
+  border-top: var(--section-rule);
+  padding-top: var(--space-lg);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+/* Responsive rules */
+@media (max-width: 900px) {
+  .two-col-asymmetric,
+  .explorer-layout,
+  .aside-split {
+    grid-template-columns: 1fr;
+  }
+  .aside-actions {
+    justify-content: flex-start;
+  }
+  .inspector-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    grid-template-columns: 1fr;
+    padding: var(--space-md) var(--space-md) var(--space-2xl);
+    gap: var(--space-xl);
+  }
+  .pillar-block {
+    padding: var(--space-md);
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --- Approfondimenti a fisarmonica: overview prima, dettaglio a richiesta --- */
+.pillar-block.is-collapsible .pillar-header { cursor: pointer; }
+.pillar-block.is-collapsible .pillar-header:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.deepen-hint {
+  flex-basis: 100%;
+  text-align: right;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--secondary);
+}
+.pillar-block.is-open .pillar-body { display: grid; gap: var(--space-lg); }
+.pillar-block:not(.is-open) .pillar-body { display: none; }
+
+/* --- Riquadro "plus": sblocco PIN self-service --- */
+.plus-strip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-lg);
+  align-items: start;
+  background-color: var(--surface-container-low);
+  border: var(--card-border);
+  border-left: 4px solid var(--primary-container);
+  border-radius: var(--rounded-lg);
+  padding: var(--space-lg);
+}
+.plus-icon {
+  width: 46px; height: 46px;
+  color: var(--tertiary);
+  background-color: var(--tertiary-container);
+  border-radius: var(--rounded);
+  display: grid; place-items: center;
+}
+.plus-icon svg { width: 24px; height: 24px; }
+.plus-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tertiary);
+  font-weight: 600;
+}
+.plus-title {
+  font-family: var(--font-headline);
+  font-size: var(--subhead-size);
+  font-weight: 600;
+  margin: var(--space-2xs) 0 var(--space-sm);
+}
+.plus-strip p { font-size: 0.9375rem; color: var(--on-surface-variant); margin-bottom: var(--space-sm); }
+.plus-tags { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+@media (max-width: 640px) { .plus-strip { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+
+<main class="page-grid">
+
+  <!-- MASTHEAD & HERO -->
+  <header class="hero-header">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">Piano Tecnico</span>
+        <span class="dossier-meta">Infrastruttura Identità &amp; Accessi · 09 Dic 2026</span>
+      </div>
+      <span class="dossier-meta">@Vincenza Molisano · Stato: Esecutivo</span>
+    </div>
+
+    <h1 class="hero-title">Dismissione Bit4ID: piano completo per emissione, logon e SSO</h1>
+
+    <p class="standfirst">
+      Reinternalizzazione delle funzioni SmartSec, 4gate e LoginAssistant su Active Directory,
+      CA aziendale <code>oorrbg-CA</code> e strumento interno <code>UGIDTools</code> — eliminando la
+      dipendenza dal fornitore senza invalidare le tessere già in circolazione.
+    </p>
+
+    <nav class="jump-nav" aria-label="Indice delle sezioni">
+      <a class="jump-link" href="#sommario-pilastri"><span class="index-num">00</span> I 3 Pilastri</a>
+      <a class="jump-link" href="#architettura"><span class="index-num">01</span> Architettura Attuale vs Target</a>
+      <a class="jump-link" href="#pilastro-1"><span class="index-num">02.1</span> Strong Authentication</a>
+      <a class="jump-link" href="#pilastro-2"><span class="index-num">02.2</span> Postazione di Emissione</a>
+      <a class="jump-link" href="#pilastro-3"><span class="index-num">02.3</span> SSO Zero-Knowledge</a>
+      <a class="jump-link" href="#dipendenze"><span class="index-num">03</span> Dipendenze CA &amp; IDM</a>
+      <a class="jump-link" href="#inventario-hw-sw"><span class="index-num">04</span> Filtro HW &amp; SW</a>
+    </nav>
+  </header>
+
+  <!-- EXECUTIVE SCORECARD: 3 PILLARS -->
+  <section id="sommario-pilastri" class="section-block" aria-labelledby="titolo-sommario">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">Sommario Esecutivo</span>
+        <span class="dossier-meta">Avanzamento sui 3 pilastri</span>
+      </div>
+      <span class="dossier-meta">Validità tessere attuali: fino al 04/06/2028</span>
+    </div>
+
+    <div class="section-head-group">
+      <h2 id="titolo-sommario" class="section-title">Tre fronti di migrazione con maturità distinta</h2>
+      <p class="section-deck">
+        La componente di accesso al PC è già pronta; l'emissione attende due configurazioni esterne (CA e IDM); il Single Sign-On richiede progettazione e sviluppo dedicato.
+      </p>
+    </div>
+
+    <div class="card-grid-3">
+      <!-- Pillar 1 Card -->
+      <article class="figure-card">
+        <div class="figure-card-top">
+          <span class="index-num">PILASTRO 01</span>
+          <span class="status-badge status-badge--positive">
+            <span class="status-dot" aria-hidden="true"></span>
+            Risolto Tecnicamente
+          </span>
+        </div>
+        <h3 class="figure-card-title">Strong Authentication (Accesso PC)</h3>
+        <div class="figure-card-metric">0 dipendenze esterne</div>
+        <p class="figure-card-copy">
+          Il logon con smart card tramite Kerberos/PKINIT funziona nativamente in Windows. La migrazione sostituisce il credential provider Bit4ID (4gate) con quello nativo, PC per PC.
+        </p>
+        <div class="figure-card-foot">
+          <span>Target: client Windows</span>
+          <a class="card-anchor" href="#pilastro-1">Dettagli <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <!-- Pillar 2 Card -->
+      <article class="figure-card">
+        <div class="figure-card-top">
+          <span class="index-num">PILASTRO 02</span>
+          <span class="status-badge status-badge--warning">
+            <span class="status-dot" aria-hidden="true"></span>
+            In Costruzione
+          </span>
+        </div>
+        <h3 class="figure-card-title">Postazione di Emissione</h3>
+        <div class="figure-card-metric">2 flussi paralleli</div>
+        <p class="figure-card-copy">
+          Associazione MIFARE→IDM già pronta in <code>UGIDTools</code> (testabile in dry-run). L'emissione certificato dipende dal template su <code>oorrbg-CA</code>; l'invio reale attende l'endpoint REST IDM.
+        </p>
+        <div class="figure-card-foot">
+          <span>Sblocco: Team CA + Team IDM</span>
+          <a class="card-anchor" href="#pilastro-2">Dettagli <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+
+      <!-- Pillar 3 Card -->
+      <article class="figure-card">
+        <div class="figure-card-top">
+          <span class="index-num">PILASTRO 03</span>
+          <span class="status-badge status-badge--error">
+            <span class="status-dot" aria-hidden="true"></span>
+            Da Sviluppare
+          </span>
+        </div>
+        <h3 class="figure-card-title">SSO (Sostituzione LoginAssistant)</h3>
+        <div class="figure-card-metric">Modello B Zero-Knowledge</div>
+        <p class="figure-card-copy">
+          Windows non ha un equivalente nativo. Strategia: federare OIDC/SAML, sfruttare IWA/Kerberos e costruire un vault cifrato legato alla smart card solo per le app legacy user+password.
+        </p>
+        <div class="figure-card-foot">
+          <span>Prossimo passo: inventario app</span>
+          <a class="card-anchor" href="#pilastro-3">Dettagli <span aria-hidden="true">→</span></a>
+        </div>
+      </article>
+    </div>
+
+    <!-- Blocking dependencies callout strip -->
+    <aside class="aside-box" aria-label="Sintesi dipendenze esterne">
+      <div class="aside-split">
+        <div>
+          <h3 class="aside-title">Le due dipendenze esterne che sbloccano l'intero piano</h3>
+          <p>
+            Il completamento della postazione di emissione dipende da due interventi circoscritti e non distruttivi su sistemi gestiti da altri team: <strong>pubblicazione template + Enrollment Agent su <code>ca1.oorrbg.local</code></strong> (Team Infrastruttura/PKI) ed <strong>esposizione endpoint REST</strong> su midPoint (Team IDM).
+          </p>
+        </div>
+        <div class="aside-actions">
+          <a class="btn btn-primary" href="#dipendenze">Vedi richieste sbloccanti</a>
+          <a class="btn btn-secondary" href="#inventario-hw-sw">Esplora HW &amp; SW</a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- PLUS: sblocco PIN self-service -->
+    <div class="plus-strip">
+      <div class="plus-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3"/><path d="M15.5 5.5l3 3"/><path d="M18.5 2.5l3 3"/></svg>
+      </div>
+      <div>
+        <span class="plus-kicker">Plus già operativo</span>
+        <h3 class="plus-title">Sblocco PIN self-service all'accesso (Recupero PUK)</h3>
+        <p>
+          Quando un utente blocca il PIN della smart card, l'help desk lo sblocca subito con il PUK direttamente da <code>UGIDTools</code>: ricerca per matricola, nominativo o seriale in Active Directory, PUK mostrato e consegnabile in modo sicuro (PDF cifrato o stampa). Riusa l'algoritmo PIN/PUK (HMAC) ricostruito internamente — nessuna dipendenza dalla postazione Bit4ID e nessun fermo operativo per l'utente.
+        </p>
+        <div class="plus-tags">
+          <span class="status-badge status-badge--positive"><span class="status-dot" aria-hidden="true"></span> Già in produzione</span>
+          <span class="status-badge status-badge--gold">Modulo Recupero PUK · UGIDTools</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 01: ARCHITECTURE COMPARISON -->
+  <section id="architettura" class="section-block" aria-labelledby="titolo-architettura">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">01 · Architettura</span>
+        <span class="dossier-meta">Rilievo sul campo (certutil, config postazione, doc integrazione)</span>
+      </div>
+      <span class="dossier-meta">Perimetro: AD / PKI / IDM / Client</span>
+    </div>
+
+    <div class="section-head-group">
+      <h2 id="titolo-architettura" class="section-title">Dalla «scatola» proprietaria Bit4ID all'infrastruttura interna</h2>
+      <p class="section-deck">
+        Le verifiche sul campo hanno chiarito la separazione tra la CA aziendale Microsoft e la PKI legacy dietro SmartSec. Usa il selettore per confrontare i flussi attuali e l'assetto target.
+      </p>
+    </div>
+
+    <div class="arch-panel">
+      <div class="arch-toolbar">
+        <div>
+          <span class="index-num">SCHEMA DI TRANSIZIONE</span>
+          <div id="arch-mode-caption" style="font-weight: 600; margin-top: var(--space-2xs);">
+            Visualizzazione: Architettura attuale rilevata con componenti Bit4ID attivi
+          </div>
+        </div>
+        <div class="segmented-group" role="group" aria-label="Modalità schema architetturale">
+          <button type="button" class="seg-btn" id="btn-arch-current" aria-pressed="true" onclick="setArchMode('current')">Attuale (Bit4ID)</button>
+          <button type="button" class="seg-btn" id="btn-arch-target" aria-pressed="false" onclick="setArchMode('target')">Target (Interna)</button>
+          <button type="button" class="seg-btn" id="btn-arch-diff" aria-pressed="false" onclick="setArchMode('diff')">Confronto Diretto</button>
+        </div>
+      </div>
+
+      <!-- Inline Semantic SVG Schematic -->
+      <div class="arch-svg-wrap">
+        <svg id="arch-diagram-svg" class="arch-svg" viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagramma architetturale della transizione da Bit4ID a UGIDTools e oorrbg-CA">
+          <!-- Background grid subtle lane markers -->
+          <rect x="10" y="14" width="210" height="262" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <rect x="245" y="14" width="210" height="262" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <rect x="480" y="14" width="205" height="262" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <rect x="710" y="14" width="200" height="262" rx="6" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+
+          <!-- Lane Headers -->
+          <text x="24" y="38" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="11" font-weight="600">01. POSTAZIONE / CLIENT</text>
+          <text x="259" y="38" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="11" font-weight="600">02. REGISTRATION / AUTH</text>
+          <text x="494" y="38" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="11" font-weight="600">03. AUTORITÀ PKI</text>
+          <text x="724" y="38" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="11" font-weight="600">04. IDM &amp; SSO VAULT</text>
+
+          <!-- Current layer nodes -->
+          <g id="svg-layer-current">
+            <!-- Node 1: Postazione Bit4ID -->
+            <rect x="24" y="56" width="182" height="62" rx="4" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="1.5"/>
+            <text x="34" y="77" fill="var(--error)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">IN DISMISSIONE</text>
+            <text x="34" y="95" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Postazione Bit4ID</text>
+            <text x="34" y="110" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="10">Middleware + 4gate</text>
+
+            <!-- Node 2: SmartSec RA -->
+            <rect x="259" y="56" width="182" height="62" rx="4" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="1.5"/>
+            <text x="269" y="77" fill="var(--error)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">SCATOLA PROPRIETARIA</text>
+            <text x="269" y="95" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">Server SmartSec RA</text>
+            <text x="269" y="110" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9.5">ss-aut-2.oorrbg.local:8443</text>
+
+            <!-- Node 3: CA Smartsec legacy -->
+            <rect x="494" y="56" width="177" height="62" rx="4" fill="var(--surface-container-low)" stroke="var(--warning)" stroke-width="1.5"/>
+            <text x="504" y="77" fill="var(--warning)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">LEGACY (FINO 04/06/28)</text>
+            <text x="504" y="95" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700">CA Smartsec Autofirmata</text>
+            <text x="504" y="110" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="10">Non registrata in AD</text>
+
+            <!-- Node 4: IDM JMS & LoginAssistant -->
+            <rect x="724" y="56" width="172" height="62" rx="4" fill="var(--surface-container-low)" stroke="var(--error)" stroke-width="1.5"/>
+            <text x="734" y="77" fill="var(--error)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">JMS + VAULT LEGACY</text>
+            <text x="734" y="95" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">LoginAssistant / JMS</text>
+            <text x="734" y="110" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9.5">sso182.oorrbg.local:3443</text>
+
+            <!-- Arrows Current -->
+            <line x1="206" y1="87" x2="255" y2="87" stroke="var(--error)" stroke-width="1.75"/>
+            <polygon points="255,83 263,87 255,91" fill="var(--error)"/>
+            <line x1="441" y1="87" x2="490" y2="87" stroke="var(--warning)" stroke-width="1.75"/>
+            <polygon points="490,83 498,87 490,91" fill="var(--warning)"/>
+            <line x1="671" y1="87" x2="720" y2="87" stroke="var(--error)" stroke-width="1.75"/>
+            <polygon points="720,83 728,87 720,91" fill="var(--error)"/>
+          </g>
+
+          <!-- Target layer nodes -->
+          <g id="svg-layer-target" opacity="0.28">
+            <!-- Node 1 Target: UGIDTools + Native Win -->
+            <rect x="24" y="144" width="182" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.75"/>
+            <text x="34" y="164" fill="var(--positive)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">TARGET INTERNO</text>
+            <text x="34" y="182" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">UGIDTools + Win Nativo</text>
+            <text x="34" y="198" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="10">winscard.dll · PKINIT</text>
+
+            <!-- Node 2 Target: CertEnroll + Enrollment Agent -->
+            <rect x="259" y="144" width="182" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.75"/>
+            <text x="269" y="164" fill="var(--secondary)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">DELEGA CERTIFICATA</text>
+            <text x="269" y="182" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">CertEnroll + EA</text>
+            <text x="269" y="198" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="10">Enroll on behalf of</text>
+
+            <!-- Node 3 Target: oorrbg-CA -->
+            <rect x="494" y="144" width="177" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--positive)" stroke-width="1.75"/>
+            <text x="504" y="164" fill="var(--positive)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">ENTERPRISE AD CS</text>
+            <text x="504" y="182" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">oorrbg-CA (RPC)</text>
+            <text x="504" y="198" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9.5">ca1.oorrbg.local · UGIDLogon</text>
+
+            <!-- Node 4 Target: IDM REST + Vault Modello B -->
+            <rect x="724" y="144" width="172" height="66" rx="4" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.75"/>
+            <text x="734" y="164" fill="var(--secondary)" font-family="Geist Mono, monospace" font-size="10" font-weight="600">REST + ZERO-KNOWLEDGE</text>
+            <text x="734" y="182" fill="var(--on-surface)" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700">IDM REST &amp; Vault Mod. B</text>
+            <text x="734" y="198" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="9.5">ASP.NET Core + SQL Server</text>
+
+            <!-- Arrows Target -->
+            <line x1="206" y1="177" x2="255" y2="177" stroke="var(--secondary)" stroke-width="1.75"/>
+            <polygon points="255,173 263,177 255,181" fill="var(--secondary)"/>
+            <line x1="441" y1="177" x2="490" y2="177" stroke="var(--positive)" stroke-width="1.75"/>
+            <polygon points="490,173 498,177 490,181" fill="var(--positive)"/>
+            <line x1="671" y1="177" x2="720" y2="177" stroke="var(--secondary)" stroke-width="1.75"/>
+            <polygon points="720,173 728,177 720,181" fill="var(--secondary)"/>
+          </g>
+
+          <!-- Constant / Out of Scope Footer Bar -->
+          <rect x="24" y="226" width="872" height="38" rx="4" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="36" y="249" fill="var(--on-surface-variant)" font-family="Geist Mono, monospace" font-size="10.5" font-weight="500">
+            FUORI PERIMETRO: Actalis (solo firma qualificata)  |  PROFILO CHIP ESISTENTE: SmartcardUser · EKU 1.3.6.1.4.1.311.20.2.2 · UPN SAN · RSA 2048
+          </text>
+        </svg>
+      </div>
+
+      <!-- Synchronized Architectural Fact Cards -->
+      <div id="arch-facts-container" class="arch-facts-grid"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 02: THE 3 PILLARS IN DETAIL -->
+  <section id="pilastri-dettaglio" class="section-block" aria-labelledby="titolo-pilastri">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">02 · I Tre Pilastri</span>
+        <span class="dossier-meta">Analisi tecnica operativa</span>
+      </div>
+      <span class="dossier-meta">Accesso PC · Emissione · SSO</span>
+    </div>
+
+    <div class="section-head-group">
+      <h2 id="titolo-pilastri" class="section-title">Architettura e azioni operative pilastro per pilastro</h2>
+      <p class="section-deck">
+        Ogni pilastro è strutturato con i prerequisiti verificati, gli strumenti già realizzati e le specifiche esatte richieste per completare la transizione.
+      </p>
+    </div>
+
+    <!-- PILLAR 1 -->
+    <article id="pilastro-1" class="pillar-block">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-kicker">Pilastro 01 · Autenticazione Postazione</div>
+          <h3 class="pillar-title">Strong Authentication (Accesso ai PC)</h3>
+          <p class="pillar-lead">
+            Il logon con smart card funziona nativamente in Windows tramite Kerberos/PKINIT. La migrazione non richiede alcun intervento lato CA.
+          </p>
+        </div>
+        <span class="status-badge status-badge--positive">
+          <span class="status-dot" aria-hidden="true"></span>
+          Risolto sul piano tecnico
+        </span>
+      </div>
+
+      <div class="two-col-asymmetric">
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <h4 class="subpanel-title">Cosa serve per migrare i client</h4>
+            <span class="status-badge status-badge--info">Lato Client</span>
+          </div>
+          <ul class="spec-list">
+            <li class="spec-item">
+              <svg class="spec-icon spec-icon--ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <div>
+                <strong>Sostituire il credential provider Bit4ID (4gate)</strong> con il credential provider nativo di Windows sui PC. Operazione progressiva, gestibile PC per PC.
+              </div>
+            </li>
+            <li class="spec-item">
+              <svg class="spec-icon spec-icon--ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <div>
+                <strong>Nessun hardware nuovo</strong> e nessuna modifica richiesta sui certificati già presenti sulle smart card attuali.
+              </div>
+            </li>
+            <li class="spec-item">
+              <svg class="spec-icon spec-icon--warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              <div>
+                <strong>Da pianificare: mapping forte KB5014754</strong> (estensione SID) per i nuovi certificati che saranno emessi da <code>oorrbg-CA</code> (vedi Pilastro 2).
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <h4 class="subpanel-title">Prerequisiti verificati sul campo</h4>
+            <span class="status-badge status-badge--positive">Già presenti</span>
+          </div>
+          <div class="dossier-table-wrap">
+            <table class="dossier-table">
+              <thead>
+                <tr>
+                  <th>Requisito PKINIT</th>
+                  <th>Stato</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Radice CA presente in store <code>NTAuth</code></td>
+                  <td><span class="status-badge status-badge--positive">Verificato</span></td>
+                </tr>
+                <tr>
+                  <td>CRL raggiungibile dai client</td>
+                  <td><span class="status-badge status-badge--positive">Verificato</span></td>
+                </tr>
+                <tr>
+                  <td>Certificati dei Domain Controller</td>
+                  <td><span class="status-badge status-badge--positive">Verificato</span></td>
+                </tr>
+                <tr>
+                  <td>Compatibilità tessere esistenti</td>
+                  <td><span class="status-badge status-badge--positive">Valide</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PILLAR 2 -->
+    <article id="pilastro-2" class="pillar-block">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-kicker">Pilastro 02 · Ciclo di Vita Smart Card</div>
+          <h3 class="pillar-title">Postazione di Emissione (MIFARE + Certificato)</h3>
+          <p class="section-deck" style="margin-top: var(--space-xs);">
+            La postazione reinternalizzata svolge due attività indipendenti che procedono in parallelo: associazione tessera in IDM ed emissione del certificato sul chip.
+          </p>
+        </div>
+        <span class="status-badge status-badge--warning">
+          <span class="status-dot" aria-hidden="true"></span>
+          In costruzione
+        </span>
+      </div>
+
+      <!-- 2a: Associazione MIFARE -> IDM -->
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <div>
+            <span class="index-num">2A · ASSOCIAZIONE MIFARE → IDM</span>
+            <h4 class="subpanel-title">Modulo già realizzato in UGIDTools (provabile in dry-run)</h4>
+          </div>
+          <span class="status-badge status-badge--positive">Pronto in Dry-Run</span>
+        </div>
+
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+          Integrato nel catalogo di <code>UGIDTools</code> sotto l'area <em>Gestione Badge e Smart Card</em>, schermata <strong>Associazione Tessera</strong>. Seleziona una fase per ispezionare il funzionamento implementato:
+        </p>
+
+        <div class="pipeline-steps" role="group" aria-label="Fasi del flusso associazione MIFARE in UGIDTools">
+          <button type="button" class="step-btn" id="p2-step-0" aria-pressed="true" onclick="selectP2Step(0)">
+            <span class="step-btn-num">STEP 01</span>
+            <span class="step-btn-name">Lettura MIFARE</span>
+          </button>
+          <button type="button" class="step-btn" id="p2-step-1" aria-pressed="false" onclick="selectP2Step(1)">
+            <span class="step-btn-num">STEP 02</span>
+            <span class="step-btn-name">Risoluzione CF AD</span>
+          </button>
+          <button type="button" class="step-btn" id="p2-step-2" aria-pressed="false" onclick="selectP2Step(2)">
+            <span class="step-btn-num">STEP 03</span>
+            <span class="step-btn-name">Messaggio IDM</span>
+          </button>
+          <button type="button" class="step-btn" id="p2-step-3" aria-pressed="false" onclick="selectP2Step(3)">
+            <span class="step-btn-num">STEP 04</span>
+            <span class="step-btn-name">Sender Switch</span>
+          </button>
+        </div>
+
+        <div id="p2-step-detail" class="arch-fact" style="background-color: var(--surface-container);"></div>
+
+        <!-- Interactive Dry-Run / REST Payload Simulator -->
+        <div class="payload-box">
+          <div class="subpanel-head">
+            <div>
+              <span class="index-num">SIMULATORE PAYLOAD IDM (ESEMPIO ILLUSTRATIVO DA SPECIFICA)</span>
+              <div style="font-size: 0.875rem; color: var(--on-surface-variant);">
+                Modifica operazione e modalità sender per osservare come UGIDTools passa da dry-run a REST con una sola riga.
+              </div>
+            </div>
+          </div>
+
+          <div class="payload-controls">
+            <div class="field-group">
+              <label class="field-label" for="payload-op">Operazione (operation)</label>
+              <select id="payload-op" class="field-select" onchange="updatePayloadPreview()">
+                <option value="associate">associate (Associa tessera)</option>
+                <option value="unassociate">unassociate (Dissocia tessera)</option>
+                <option value="revoke">revoke (Revoca tessera)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="payload-sender">Modalità Sender</label>
+              <select id="payload-sender" class="field-select" onchange="updatePayloadPreview()">
+                <option value="dry-run">Dry-Run (stato attuale)</option>
+                <option value="rest">REST Sender (post-rilascio IDM)</option>
+              </select>
+            </div>
+          </div>
+
+          <pre id="payload-output" class="payload-pre"></pre>
+        </div>
+      </div>
+
+      <!-- 2b: Emissione Certificato -->
+      <div class="two-col-asymmetric">
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <div>
+              <span class="index-num">2B · EMISSIONE CERTIFICATO SU OORRBG-CA</span>
+              <h4 class="subpanel-title">Specifica template <code>UGIDSmartcardLogon</code></h4>
+            </div>
+            <span class="status-badge status-badge--warning">Attende Team CA</span>
+          </div>
+
+          <div class="dossier-table-wrap">
+            <table class="dossier-table">
+              <thead>
+                <tr>
+                  <th>Parametro Template</th>
+                  <th>Valore Richiesto</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Base / Nome proposto</td>
+                  <td>Duplica <em>Smartcard Logon</em> → <code>UGIDSmartcardLogon</code></td>
+                </tr>
+                <tr>
+                  <td>Nome soggetto &amp; SAN</td>
+                  <td>Costruito da AD, con UPN nel SAN</td>
+                </tr>
+                <tr>
+                  <td>Extended Key Usage (EKU)</td>
+                  <td><em>Accesso smart card</em> + <em>Autenticazione client</em></td>
+                </tr>
+                <tr>
+                  <td>Chiave &amp; Provider CSP</td>
+                  <td>RSA 2048; CSP legacy consentito (<code>Bit4id Universal Middleware Provider</code>)</td>
+                </tr>
+                <tr>
+                  <td>Requisiti di rilascio</td>
+                  <td>1 firma autorizzata; criterio <em>Agente richiesta certificato</em></td>
+                </tr>
+                <tr>
+                  <td>Permessi sicurezza</td>
+                  <td><em>Lettura</em> e <em>Registrazione</em> al gruppo operatori di emissione</td>
+                </tr>
+                <tr>
+                  <td>Abilitazione operatore</td>
+                  <td>Pubblicazione su <code>oorrbg-CA</code> + certificato <strong>Enrollment Agent</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <div>
+              <span class="index-num">FLUSSO INTEGRATO UGIDTOOLS</span>
+              <h4 class="subpanel-title">Catena end-to-end via CertEnroll</h4>
+            </div>
+            <span class="status-badge status-badge--info">6 Fasi</span>
+          </div>
+
+          <ol style="display: grid; gap: var(--space-xs); font-size: 0.9375rem;">
+            <li><strong>Generazione chiave sul chip</strong> (RSA 2048).</li>
+            <li><strong>Emissione certificato</strong> via <code>CertEnroll</code> su <code>oorrbg-CA</code>.</li>
+            <li><strong>Impostazione PIN/PUK</strong> (algoritmo HMAC già interno a UGIDTools).</li>
+            <li><strong>Stampa badge fisico</strong> su stampante Magicard 300.</li>
+            <li><strong>Aggiornamento Active Directory</strong> (attributi utente/tessera).</li>
+            <li><strong>Invio messaggio IDM</strong> sullo stesso flusso del punto 2a.</li>
+          </ol>
+
+          <div class="aside-box" style="padding: var(--space-md); margin-top: var(--space-xs);">
+            <strong>Riuso tessere esistenti:</strong> le smart card già emesse restano valide fino al <code>04/06/2028</code> (scadenza radice Smartsec). Le nuove tessere nascono da <code>oorrbg-CA</code>; entro il 2028 vanno riemesse quelle ancora in uso.
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PILLAR 3 -->
+    <article id="pilastro-3" class="pillar-block">
+      <div class="pillar-header">
+        <div>
+          <div class="pillar-kicker">Pilastro 03 · Single Sign-On Applicativo</div>
+          <h3 class="pillar-title">SSO: Sostituzione di LoginAssistant (Modello B)</h3>
+          <p class="pillar-lead">
+            È il pilastro più impegnativo perché Windows non offre un equivalente nativo. La strategia riduce al minimo il perimetro del vault classificando le app già censite nel vault Bit4ID.
+          </p>
+        </div>
+        <span class="status-badge status-badge--error">
+          <span class="status-dot" aria-hidden="true"></span>
+          Da sviluppare
+        </span>
+      </div>
+
+      <!-- Interactive 3-Test App Classifier -->
+      <div class="subpanel">
+        <div class="subpanel-head">
+          <div>
+            <span class="index-num">CLASSIFICATORE APPLICAZIONI (TEST DEI 3 CRITERI)</span>
+            <h4 class="subpanel-title">Come ridurre il numero di app che richiedono un vault</h4>
+          </div>
+          <span class="status-badge status-badge--gold">Inventario da avviare</span>
+        </div>
+
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+          Per ogni applicazione estratta dal vault Bit4ID si verifica il comportamento chiedendo al fornitore o eseguendo uno di questi tre test rapidi. Seleziona un comportamento osservato:
+        </p>
+
+        <div class="classifier-grid" role="group" aria-label="Test di classificazione applicazioni SSO">
+          <button type="button" class="choice-card" id="sso-test-0" aria-pressed="true" onclick="selectSsoTest(0)">
+            <span class="choice-card-kicker">Test 01 · Redirect</span>
+            <span class="choice-card-title">Redirect a una login centrale</span>
+          </button>
+          <button type="button" class="choice-card" id="sso-test-1" aria-pressed="false" onclick="selectSsoTest(1)">
+            <span class="choice-card-kicker">Test 02 · Dominio</span>
+            <span class="choice-card-title">Accesso automatico con utente Windows</span>
+          </button>
+          <button type="button" class="choice-card" id="sso-test-2" aria-pressed="false" onclick="selectSsoTest(2)">
+            <span class="choice-card-kicker">Test 03 · Maschera locale</span>
+            <span class="choice-card-title">Form classico user + password</span>
+          </button>
+        </div>
+
+        <div id="sso-test-result" class="decision-output"></div>
+      </div>
+
+      <!-- Modello B Zero-Knowledge + Recovery Matrix -->
+      <div class="two-col-asymmetric">
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <div>
+              <span class="index-num">ARCHITETTURA MODELLO B · ZERO-KNOWLEDGE</span>
+              <h4 class="subpanel-title">Dove risiedono chiavi e password</h4>
+            </div>
+            <span class="status-badge status-badge--info">3 Componenti</span>
+          </div>
+
+          <ul class="spec-list">
+            <li class="spec-item">
+              <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <div>
+                <strong>Vault cifrato (ASP.NET Core + SQL Server):</strong> unico deposito permanente, ma conserva solo testo cifrato. Credenziali cifrate con una chiave dati per-utente incartata in due copie (certificato smart card + chiave recupero UGID).
+              </div>
+            </li>
+            <li class="spec-item">
+              <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <div>
+                <strong>Client / Iniettore desktop (MVP web-first):</strong> usa la smart card (che contiene la chiave, mai le password) per decifrare le credenziali solo in memoria al momento dell'uso, senza salvare nulla su disco.
+              </div>
+            </li>
+            <li class="spec-item">
+              <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+              <div>
+                <strong>Modulo di provisioning da IDM:</strong> import iniziale e allineamento continuo. IDM resta la fonte autorevole di sicurezza.
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="subpanel">
+          <div class="subpanel-head">
+            <div>
+              <span class="index-num">CONTINUITÀ OPERATIVA</span>
+              <h4 class="subpanel-title">Scenari di recupero &amp; guasto</h4>
+            </div>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="Scenari di recupero credenziali SSO" style="width: 100%;">
+            <button type="button" class="seg-btn" id="rec-btn-0" aria-pressed="true" onclick="selectRecovery(0)">Rinnovo</button>
+            <button type="button" class="seg-btn" id="rec-btn-1" aria-pressed="false" onclick="selectRecovery(1)">Persa/Rotta</button>
+            <button type="button" class="seg-btn" id="rec-btn-2" aria-pressed="false" onclick="selectRecovery(2)">PIN Dimenticato</button>
+            <button type="button" class="seg-btn" id="rec-btn-3" aria-pressed="false" onclick="selectRecovery(3)">Caso Estremo</button>
+          </div>
+
+          <div id="recovery-detail" class="arch-fact" style="background-color: var(--surface-container);"></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- SECTION 03: BLOCKING DEPENDENCIES & ROADMAP -->
+  <section id="dipendenze" class="section-block" aria-labelledby="titolo-dipendenze">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">03 · Dipendenze Sbloccanti</span>
+        <span class="dossier-meta">Richieste formali ad altri team</span>
+      </div>
+      <span class="dossier-meta">Priorità immediata</span>
+    </div>
+
+    <div class="section-head-group">
+      <h2 id="titolo-dipendenze" class="section-title">Due interventi esterni per sbloccare l'emissione in produzione</h2>
+      <p class="section-deck">
+        Nessuna di queste due richieste impatta la stabilità dell'ambiente corrente: sono operazioni additive che attivano il nuovo flusso parallelo.
+      </p>
+    </div>
+
+    <div class="card-grid-2">
+      <!-- Blocker CA -->
+      <article class="blocker-card blocker-card--ca">
+        <div class="blocker-meta-row">
+          <span class="index-num">RICHIESTA ESTERNA 01 · CA / INFRASTRUTTURA</span>
+          <span class="status-badge status-badge--warning">
+            <span class="status-dot" aria-hidden="true"></span>
+            Sblocca Pilastro 2b
+          </span>
+        </div>
+        <h3 class="figure-card-title">Template e Enrollment Agent su <code>ca1.oorrbg.local</code></h3>
+        <ul class="spec-list">
+          <li class="spec-item">
+            <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>Pubblicare il template <code>UGIDSmartcardLogon</code> su <code>oorrbg-CA</code> secondo la specifica nel Pilastro 2b.</div>
+          </li>
+          <li class="spec-item">
+            <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <div>Rilasciare un certificato di <strong>Enrollment Agent</strong> all'operatore di emissione per l'emissione per conto terzi (<em>enroll on behalf</em>).</div>
+          </li>
+        </ul>
+        <div class="blocker-note">
+          Operazione additiva e non distruttiva: non tocca la PKI Smartsec né le tessere già distribuite.
+        </div>
+      </article>
+
+      <!-- Blocker IDM -->
+      <article class="blocker-card blocker-card--idm">
+        <div class="blocker-meta-row">
+          <span class="index-num">RICHIESTA ESTERNA 02 · TEAM IDM / MIDPOINT</span>
+          <span class="status-badge status-badge--error">
+            <span class="status-dot" aria-hidden="true"></span>
+            Sblocca Pilastro 2a
+          </span>
+        </div>
+        <h3 class="figure-card-title">Endpoint REST gestione tessera su IDM</h3>
+        <ul class="spec-list">
+          <li class="spec-item">
+            <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            <div>Esporre l'endpoint REST (<code>associate</code> / <code>disassociate</code> / <code>revoke</code>) conforme al documento «Integrazione IDM – BIT4ID».</div>
+          </li>
+          <li class="spec-item">
+            <svg class="spec-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <div>Comunicare URL di test e produzione e metodo di autenticazione per passare dal sender dry-run al sender REST in UGIDTools.</div>
+          </li>
+        </ul>
+        <div class="blocker-note" style="background-color: var(--secondary-container); color: var(--on-secondary-container);">
+          Sostituisce le code JMS legacy Bit4ID→IDM mantenendo la logica applicativa già codificata in UGIDTools.
+        </div>
+      </article>
+    </div>
+
+    <!-- Recommended Next Steps -->
+    <div class="subpanel">
+      <div class="subpanel-head">
+        <h3 class="subpanel-title">Prossimi passi consigliati</h3>
+        <span class="dossier-meta">Sequenza operativa</span>
+      </div>
+      <div class="roadmap-list">
+        <div class="roadmap-item">
+          <span class="index-num">PASSO 01</span>
+          <strong>Inoltrare le due richieste</strong>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Attivare formalmente Team CA (template + EA) e Team IDM (endpoint REST test/prod).</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="index-num">PASSO 02</span>
+          <strong>Avviare inventario app SSO</strong>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Classificare le applicazioni oggi nel vault Bit4ID (OIDC/SAML, IWA o legacy) per dimensionare il Pilastro 3.</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="index-num">PASSO 03</span>
+          <strong>Test emissione su card pilota</strong>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Appena pubblicato <code>UGIDSmartcardLogon</code>, provare il ciclo completo CertEnroll su una tessera di test.</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="index-num">PASSO 04</span>
+          <strong>Pianificare il pilota SSO</strong>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Allestire 1 server vault+DB con client web-first sulle app legacy ad alto utilizzo.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 04: HARDWARE & SOFTWARE FILTERABLE EXPLORER -->
+  <section id="inventario-hw-sw" class="section-block" aria-labelledby="titolo-inventario">
+    <div class="dossier-bar">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">04 · Inventario Tecnico</span>
+        <span class="dossier-meta">Hardware, Software &amp; Certificati</span>
+      </div>
+      <span class="dossier-meta">Filtro interattivo multi-criterio</span>
+    </div>
+
+    <div class="section-head-group">
+      <h2 id="titolo-inventario" class="section-title">Componenti hardware e software previsti</h2>
+      <p class="section-deck">
+        Filtra i componenti per tipologia, pilastro di appartenenza, stato di disponibilità o attiva la vista dedicata al perimetro minimo del primo Pilota SSO.
+      </p>
+    </div>
+
+    <!-- Filter Controls -->
+    <div class="filter-bar">
+      <div class="filter-controls-row">
+        <div class="field-group">
+          <label class="field-label" for="filter-type">Tipologia</label>
+          <select id="filter-type" class="field-select" onchange="applyComponentFilters()">
+            <option value="all">Tutti i tipi</option>
+            <option value="hardware">Hardware</option>
+            <option value="software">Software</option>
+            <option value="pki">Certificati &amp; PKI</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-pillar">Pilastro</label>
+          <select id="filter-pillar" class="field-select" onchange="applyComponentFilters()">
+            <option value="all">Tutti i pilastri</option>
+            <option value="strong-auth">Pilastro 1 · Strong Auth</option>
+            <option value="emissione">Pilastro 2 · Emissione</option>
+            <option value="sso">Pilastro 3 · SSO Modello B</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-status">Stato / Disponibilità</label>
+          <select id="filter-status" class="field-select" onchange="applyComponentFilters()">
+            <option value="all">Tutti gli stati</option>
+            <option value="ready">Già presente / Pronto</option>
+            <option value="to-build">Da sviluppare / Configurare</option>
+            <option value="optional">Post-pilota / Rinviabile</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="filter-search">Cerca componente</label>
+          <input id="filter-search" class="field-input" type="search" placeholder="Es. ACR38U, CertEnroll, SQL…" oninput="applyComponentFilters()">
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-kpis" aria-live="polite">
+          <div class="summary-kpi">
+            <span id="kpi-total" class="summary-kpi-num">0</span>
+            <span class="summary-kpi-label">Visibili</span>
+          </div>
+          <div class="summary-kpi">
+            <span id="kpi-hw" class="summary-kpi-num">0</span>
+            <span class="summary-kpi-label">Hardware</span>
+          </div>
+          <div class="summary-kpi">
+            <span id="kpi-sw" class="summary-kpi-num">0</span>
+            <span class="summary-kpi-label">Software &amp; PKI</span>
+          </div>
+          <div class="summary-kpi">
+            <span id="kpi-ready" class="summary-kpi-num">0</span>
+            <span class="summary-kpi-label">Già pronti</span>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" id="btn-pilot-sso" class="btn btn-secondary" aria-pressed="false" onclick="togglePilotSsoOnly()">
+            Solo perimetro Pilota SSO
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="resetComponentFilters()">
+            Ripristina filtri
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Grid + Detail Inspector -->
+    <div class="explorer-layout">
+      <div id="components-grid" class="component-grid" aria-live="polite"></div>
+
+      <aside id="component-inspector" class="inspector-panel" aria-live="polite" aria-label="Dettaglio componente selezionato">
+        <!-- Populated by JS -->
+      </aside>
+    </div>
+  </section>
+
+  <!-- COLOPHON -->
+  <footer class="colophon">
+    <span>Fonte: Documento tecnico «Dismissione Bit4ID – Piano tecnico completo (emissione, strong authentication, SSO)», 9 dicembre 2026, @Vincenza Molisano.</span>
+    <span>Piano interno · Infrastruttura Microsoft AD CS &amp; UGIDTools</span>
+  </footer>
+
+</main>
+
+<script>
+// 1. Architecture comparison data
+const ARCH_MODES = {
+  current: {
+    caption: `Visualizzazione: Architettura attuale rilevata con componenti Bit4ID attivi`,
+    currentOpacity: 1,
+    targetOpacity: 0.24,
+    facts: [
+      {
+        label: `CA Legacy SmartSec`,
+        title: `Smartsec Ospedali Riuniti di Bergamo`,
+        desc: `Radice autofirmata (2008 → 04/06/2028) non registrata in Active Directory. Firma i certificati attuali tramite la PKI proprietaria.`
+      },
+      {
+        label: `Registration Authority`,
+        title: `ss-aut-2.oorrbg.local:8443 (HTTPS)`,
+        desc: `La postazione attuale non dialoga con la CA Microsoft ma con il server SmartSec, che detiene l'identità privilegiata.`
+      },
+      {
+        label: `Integrazione IDM & SSO`,
+        title: `Code JMS + sso182.oorrbg.local:3443`,
+        desc: `Bit4ID→IDM invia messaggi associate/unassociate/revoke su JMS; IDM→Bit4ID usa REST per popolare il vault di LoginAssistant.`
+      },
+      {
+        label: `Profilo Certificato Attuale`,
+        title: `SmartcardUser · RSA 2048`,
+        desc: `EKU Accesso smart card (1.3.6.1.4.1.311.20.2.2) e UPN nel SAN. Chiave residente sul chip.`
+      }
+    ]
+  },
+  target: {
+    caption: `Visualizzazione: Architettura target reinternalizzata su oorrbg-CA, UGIDTools e Modello B`,
+    currentOpacity: 0.24,
+    targetOpacity: 1,
+    facts: [
+      {
+        label: `CA Aziendale Mantenuta`,
+        title: `oorrbg-CA su ca1.oorrbg.local`,
+        desc: `Unica CA Microsoft enterprise del dominio (via RPC). Pubblica il template UGIDSmartcardLogon per le nuove emissioni.`
+      },
+      {
+        label: `Postazione & Logon Nativi`,
+        title: `UGIDTools + Credential Provider Windows`,
+        desc: `Lettura MIFARE nativa via winscard.dll, emissione CertEnroll via Enrollment Agent, logon Kerberos/PKINIT senza 4gate.`
+      },
+      {
+        label: `Nuovo Ponte IDM`,
+        title: `Endpoint REST su midPoint (URL TBD)`,
+        desc: `Sostituisce le code JMS per associate/disassociate/revoke. Sender in UGIDTools già predisposto per il passaggio in una riga.`
+      },
+      {
+        label: `SSO Zero-Knowledge`,
+        title: `Vault ASP.NET Core + SQL Server`,
+        desc: `Modello B: credenziali cifrate lato server, decifrate solo in memoria dal client tramite la chiave residente su smart card.`
+      }
+    ]
+  },
+  diff: {
+    caption: `Visualizzazione: Confronto diretto tra assetto Bit4ID in dismissione e soluzione interna`,
+    currentOpacity: 1,
+    targetOpacity: 1,
+    facts: [
+      {
+        label: `PKI & Certificati`,
+        title: `Smartsec (legacy) → oorrbg-CA (enterprise)`,
+        desc: `Nessuna interruzione: le tessere attuali restano valide fino al 04/06/2028; entro tale data avverrà il rinnovo graduale.`
+      },
+      {
+        label: `Middleware Client`,
+        title: `Bit4ID 4gate → Windows + winscard.dll`,
+        desc: `Rimozione progressiva PC per PC del credential provider 4gate; lettura MIFARE nativa senza middleware proprietario.`
+      },
+      {
+        label: `Trasporto verso IDM`,
+        title: `Code JMS → Endpoint REST IDM`,
+        desc: `Architettura snellita come già proposto nel documento «Integrazione IDM – BIT4ID».`
+      },
+      {
+        label: `Perimetro SSO`,
+        title: `Vault monolitico → OIDC/IWA + Modello B`,
+        desc: `Riduzione del vault alle sole app legacy user+password federando le app moderne e usando Kerberos per le app di dominio.`
+      }
+    ]
+  }
+};
+
+// 2. Pillar 2a step-by-step data
+const P2_STEPS = [
+  {
+    title: `1. Lettura seriale MIFARE via PC/SC nativo`,
+    desc: `UGIDTools interroga direttamente il lettore contactless (ACR1281) tramite libreria di sistema Windows winscard.dll, eliminando la dipendenza dal middleware Bit4ID.`
+  },
+  {
+    title: `2. Risoluzione Codice Fiscale da Active Directory`,
+    desc: `L'operatore individua l'utente in AD e UGIDTools estrae automaticamente il codice fiscale dal campo description nel formato strutturato [TYPE:CRS,CF:...].`
+  },
+  {
+    title: `3. Composizione del messaggio strutturato IDM`,
+    desc: `Il modulo costruisce il payload con i campi richiesti dalla specifica: mifare, operation, date (formato ddMMyyyyHHmmss), validity, user (codice fiscale), tmpuser e havepersonal.`
+  },
+  {
+    title: `4. Sender intercambiabile (Dry-Run oggi, REST domani)`,
+    desc: `Il meccanismo di invio è astratto dietro un'interfaccia sostituibile: oggi il sender dry-run mostra il messaggio a schermo per verifica; appena Team IDM rilascia l'endpoint REST si attiva la spedizione reale modificando una sola riga.`
+  }
+];
+
+// 3. Pillar 3 SSO decision classifier data
+const SSO_TESTS = [
+  {
+    badge: `OIDC / SAML · Nessun Vault`,
+    badgeClass: `status-badge--positive`,
+    title: `App moderna: federazione con Entra ID / ADFS`,
+    action: `Si configura il Single Sign-On federato nativo verso Entra ID o ADFS. Non richiede alcun inserimento nel nuovo vault né iniezione di credenziali.`,
+    impact: `Riduce permanentemente il perimetro da sviluppare e manutenere nel Modello B.`
+  },
+  {
+    badge: `Kerberos / IWA · Nessun Vault`,
+    badgeClass: `status-badge--positive`,
+    title: `Autenticazione integrata Windows: SSO «gratis»`,
+    action: `Le applicazioni che accettano l'identità di dominio ricevono automaticamente il ticket dal logon Windows con smart card (PKINIT).`,
+    impact: `Zero sviluppo lato vault e zero manutenzione delle password applicative.`
+  },
+  {
+    badge: `Legacy user+password · Richiede Vault / ESSO`,
+    badgeClass: `status-badge--warning`,
+    title: `Perimetro residuo: sostituto di LoginAssistant (Modello B)`,
+    action: `Rientra nel perimetro del nuovo vault cifrato (ASP.NET Core + SQL Server) con client iniettore desktop web-first, oppure di un eventuale prodotto ESSO commerciale.`,
+    impact: `Target prioritario per il primo Pilota SSO sulle applicazioni legacy ad alto utilizzo.`
+  }
+];
+
+// 4. Pillar 3 recovery scenarios
+const RECOVERY_SCENARIOS = [
+  {
+    title: `Rinnovo con vecchia carta ancora valida`,
+    badge: `Re-wrap diretto`,
+    desc: `La vecchia smart card decifra la chiave dati dell'utente in locale e la ri-incarta immediatamente con il certificato della nuova carta, senza intervento amministrativo.`
+  },
+  {
+    title: `Carta persa, rubata o guasta`,
+    badge: `Chiave di recupero UGID`,
+    desc: `Si utilizza la seconda copia della chiave dati incartata con la chiave di recupero dell'UGID, protetta da doppio controllo (offline o su HSM / smart card di amministrazione).`
+  },
+  {
+    title: `PIN dimenticato o bloccato`,
+    badge: `Sblocco PUK`,
+    desc: `Si esegue la procedura di sblocco tramite PUK riusando l'algoritmo HMAC e gli strumenti già implementati in UGIDTools.`
+  },
+  {
+    title: `Emergenza / Perdita totale`,
+    badge: `Rete di sicurezza IDM`,
+    desc: `IDM resta sempre la fonte primaria delle credenziali applicative: nel caso estremo il vault può essere ri-popolato direttamente dal modulo di provisioning IDM.`
+  }
+];
+
+// 5. Hardware & Software inventory data (100% grounded in source)
+const COMPONENTS = [
+  {
+    id: `hw-acr38u`,
+    name: `Lettore smart card a contatto ACR38U`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `ready`,
+    statusLabel: `Già presente`,
+    pilotSso: false,
+    summary: `Lettore a contatto già in dotazione per dialogo con il chip PKI durante emissione e uso.`,
+    details: `Utilizzato sia nella postazione di emissione (generazione chiave RSA 2048 sul chip e scrittura certificato via CertEnroll) sia sulle postazioni utente.`,
+    dependency: `Nessuna: hardware già disponibile.`
+  },
+  {
+    id: `hw-acr1281`,
+    name: `Lettore MIFARE contactless ACR1281`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `ready`,
+    statusLabel: `Già presente`,
+    pilotSso: false,
+    summary: `Lettore contactless impiegato per leggere il seriale MIFARE della tessera via PC/SC nativo.`,
+    details: `Interrogato direttamente da UGIDTools tramite winscard.dll senza necessità di alcun middleware Bit4ID installato.`,
+    dependency: `Nessuna: hardware già disponibile e verificato in dry-run.`
+  },
+  {
+    id: `hw-magicard`,
+    name: `Stampante badge Magicard 300`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `ready`,
+    statusLabel: `Prevista / Postazione`,
+    pilotSso: false,
+    summary: `Stampante fisica dedicata alla personalizzazione grafica del badge nel flusso integrato UGIDTools.`,
+    details: `Interviene al passo 4 del flusso di emissione (dopo generazione chiave, certificato e PIN/PUK HMAC) prima dell'aggiornamento AD e invio IDM.`,
+    dependency: `Integrata nel flusso postazione di emissione.`
+  },
+  {
+    id: `sw-ugid-assoc`,
+    name: `UGIDTools — Modulo Associazione MIFARE`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `ready`,
+    statusLabel: `Già scritto (Dry-Run)`,
+    pilotSso: false,
+    summary: `Modulo in catalogo (Gestione Badge e Smart Card) per lettura MIFARE, lookup CF da AD e invio IDM.`,
+    details: `Include sender sostituibile: oggi mostra il messaggio in dry-run; al rilascio dell'endpoint REST su midPoint passa in produzione con una riga di modifica.`,
+    dependency: `Attende URL e auth dell'endpoint REST dal Team IDM.`
+  },
+  {
+    id: `sw-ugid-certenroll`,
+    name: `UGIDTools — Modulo Emissione CertEnroll`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `to-build`,
+    statusLabel: `Pronto a valle della CA`,
+    pilotSso: false,
+    summary: `Integrazione CertEnroll a monte del flusso UGIDTools per generare chiave e certificato su oorrbg-CA.`,
+    details: `Orchestrazione completa: chiave su chip → certificato da oorrbg-CA → PIN/PUK (HMAC interno) → stampa badge → AD → IDM. Zero middleware Bit4ID.`,
+    dependency: `Attende pubblicazione template UGIDSmartcardLogon e rilascio Enrollment Agent.`
+  },
+  {
+    id: `pki-template`,
+    name: `Template UGIDSmartcardLogon & Enrollment Agent`,
+    type: `pki`,
+    typeLabel: `Certificati & PKI`,
+    pillar: `emissione`,
+    pillarLabel: `Postazione Emissione`,
+    status: `to-build`,
+    statusLabel: `Richiesto a Team CA`,
+    pilotSso: false,
+    summary: `Template duplicato da Smartcard Logon su oorrbg-CA + certificato Enrollment Agent per operatore.`,
+    details: `Subject da AD + UPN nel SAN, EKU Accesso smart card + Autenticazione client, RSA 2048, CSP Bit4id Universal Middleware Provider consentito, 1 firma autorizzata.`,
+    dependency: `Dipendenza bloccante esterna: Team Infrastruttura / PKI su ca1.oorrbg.local.`
+  },
+  {
+    id: `sw-win-cp`,
+    name: `Credential Provider nativo Windows`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `strong-auth`,
+    pillarLabel: `Strong Authentication`,
+    status: `ready`,
+    statusLabel: `Verificato / Pronto`,
+    pilotSso: false,
+    summary: `Sostituisce Bit4ID 4gate sui PC client utilizzando Kerberos/PKINIT nativo di Windows.`,
+    details: `Configurazione lato client applicabile progressivamente PC per PC. Prerequisiti (NTAuth, CRL, DC certs) già verificati; pianificare mapping forte KB5014754.`,
+    dependency: `Nessuna dipendenza esterna né nuovo hardware.`
+  },
+  {
+    id: `hw-sso-vm`,
+    name: `Server VM Windows Server (Vault SSO)`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da allocare`,
+    pilotSso: true,
+    summary: `Macchina virtuale Windows Server destinata ad ospitare il backend del nuovo vault.`,
+    details: `Per il primo Pilota SSO è sufficiente un unico server che ospiti sia il backend applicativo sia il database SQL Server.`,
+    dependency: `Richiede provisioning infrastrutturale e certificato TLS da oorrbg-CA.`
+  },
+  {
+    id: `hw-sso-sql`,
+    name: `Database SQL Server (Vault cifrato)`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da allocare`,
+    pilotSso: true,
+    summary: `Unico deposito permanente delle credenziali applicative legacy, salvate esclusivamente in forma cifrata.`,
+    details: `Contiene i blob cifrati con chiave dati per-utente (Modello B zero-knowledge). Nel pilota può coesistere sullo stesso server del backend.`,
+    dependency: `Schema DB da creare insieme allo sviluppo del backend ASP.NET Core.`
+  },
+  {
+    id: `hw-sso-hsm`,
+    name: `HSM o Smart Card admin (chiave di recupero)`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `optional`,
+    statusLabel: `Rinviabile post-pilota`,
+    pilotSso: false,
+    summary: `Dispositivo fisico consigliato per custodire con doppio controllo la chiave di recupero UGID.`,
+    details: `Consente il recupero in caso di smart card persa o rotta. Per il primo Pilota SSO è rinviabile utilizzando un certificato di recupero standard.`,
+    dependency: `Consigliato per la messa in produzione completa insieme all'alta disponibilità.`
+  },
+  {
+    id: `hw-sso-readers`,
+    name: `Lettori smart card postazioni utente`,
+    type: `hardware`,
+    typeLabel: `Hardware`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `ready`,
+    statusLabel: `Già presenti`,
+    pilotSso: true,
+    summary: `Lettori già installati sulle postazioni client usati dal client/iniettore SSO per accedere alla chiave.`,
+    details: `Nessun acquisto necessario: la smart card contiene la chiave privata che sblocca in memoria la chiave dati del vault.`,
+    dependency: `Nessuna.`
+  },
+  {
+    id: `sw-sso-backend`,
+    name: `Backend Vault SSO (ASP.NET Core + Schema DB)`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da sviluppare`,
+    pilotSso: true,
+    summary: `Servizio API interno che archivia ed espone i segreti cifrati al client senza mai poterli decifrare.`,
+    details: `Implementa il Modello B zero-knowledge e si integra con UGIDTools per il ciclo di vita delle chiavi utente e recupero.`,
+    dependency: `Richiede dimensionamento a valle dell'inventario applicazioni legacy.`
+  },
+  {
+    id: `sw-sso-client`,
+    name: `Client / Agente Desktop Iniettore (MVP web-first)`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da sviluppare`,
+    pilotSso: true,
+    summary: `Agente desktop che decifra le credenziali in memoria tramite smart card e le inietta nei form legacy.`,
+    details: `Nessun salvataggio locale delle password. Partenza con MVP web-first sulle applicazioni legacy ad alto utilizzo individuate nell'inventario.`,
+    dependency: `Backend Vault SSO e inventario app.`
+  },
+  {
+    id: `sw-sso-import`,
+    name: `Modulo import & provisioning da IDM`,
+    type: `software`,
+    typeLabel: `Software`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da sviluppare`,
+    pilotSso: true,
+    summary: `Connettore di alimentazione iniziale e sincronizzazione continua tra IDM e il nuovo Vault SSO.`,
+    details: `Sostituisce il flusso IDM→Bit4ID (oggi su sso182.oorrbg.local:3443) e funge da rete di sicurezza per eventuale ri-popolamento.`,
+    dependency: `Allineamento con il team IDM.`
+  },
+  {
+    id: `pki-sso-certs`,
+    name: `Certificati TLS e di recupero (da oorrbg-CA)`,
+    type: `pki`,
+    typeLabel: `Certificati & PKI`,
+    pillar: `sso`,
+    pillarLabel: `SSO Modello B`,
+    status: `to-build`,
+    statusLabel: `Da emettere su oorrbg-CA`,
+    pilotSso: true,
+    summary: `Certificato TLS per il server vault e certificato di recupero UGID per la seconda copia della chiave.`,
+    details: `Emessi direttamente dalla CA enterprise interna oorrbg-CA. Necessari fin dal primo Pilota SSO.`,
+    dependency: `CA aziendale oorrbg-CA (già operativa per certificati standard).`
+  }
+];
+
+let pilotSsoOnly = false;
+let selectedComponentId = COMPONENTS[0].id;
+
+// Functions (hoisted declarations for inline handlers)
+function setArchMode(mode) {
+  const cfg = ARCH_MODES[mode];
+  if (!cfg) return;
+
+  const modes = [`current`, `target`, `diff`];
+  modes.forEach(function(m) {
+    const btn = document.getElementById(`btn-arch-${m}`);
+    if (btn) btn.setAttribute(`aria-pressed`, m === mode ? `true` : `false`);
+  });
+
+  const caption = document.getElementById(`arch-mode-caption`);
+  if (caption) caption.textContent = cfg.caption;
+
+  const layerCurrent = document.getElementById(`svg-layer-current`);
+  const layerTarget = document.getElementById(`svg-layer-target`);
+  if (layerCurrent) layerCurrent.setAttribute(`opacity`, String(cfg.currentOpacity));
+  if (layerTarget) layerTarget.setAttribute(`opacity`, String(cfg.targetOpacity));
+
+  const container = document.getElementById(`arch-facts-container`);
+  if (!container) return;
+
+  container.innerHTML = cfg.facts.map(function(f) {
+    return `
+      <div class="arch-fact">
+        <span class="arch-fact-label">${f.label}</span>
+        <div class="arch-fact-title">${f.title}</div>
+        <p class="arch-fact-desc">${f.desc}</p>
+      </div>
+    `;
+  }).join(``);
+}
+
+function selectP2Step(index) {
+  const step = P2_STEPS[index];
+  if (!step) return;
+
+  for (let i = 0; i < P2_STEPS.length; i++) {
+    const btn = document.getElementById(`p2-step-${i}`);
+    if (btn) btn.setAttribute(`aria-pressed`, i === index ? `true` : `false`);
+  }
+
+  const box = document.getElementById(`p2-step-detail`);
+  if (!box) return;
+  box.innerHTML = `
+    <span class="arch-fact-label">Dettaglio fase implementata in UGIDTools</span>
+    <div class="arch-fact-title">${step.title}</div>
+    <p class="arch-fact-desc">${step.desc}</p>
+  `;
+}
+
+function updatePayloadPreview() {
+  const opEl = document.getElementById(`payload-op`);
+  const senderEl = document.getElementById(`payload-sender`);
+  const outEl = document.getElementById(`payload-output`);
+  if (!opEl || !senderEl || !outEl) return;
+
+  const op = opEl.value;
+  const sender = senderEl.value;
+
+  const sampleJson = {
+    mifare: `04A1B2C3D4E580`,
+    operation: op,
+    date: `09122026143000`,
+    validity: `04062028235959`,
+    user: `RSSMRA80A01A794Z`,
+    tmpuser: false,
+    havepersonal: true
+  };
+
+  const headerLine = sender === `dry-run`
+    ? `// MODALITÀ DRY-RUN (attuale): il sender mostra il payload senza chiamare IDM`
+    : `// MODALITÀ REST (1 riga di codice al rilascio endpoint midPoint): POST <URL_IDM_TBD>`;
+
+  outEl.textContent = `${headerLine}\n${JSON.stringify(sampleJson, null, 2)}`;
+}
+
+function selectSsoTest(index) {
+  const test = SSO_TESTS[index];
+  if (!test) return;
+
+  for (let i = 0; i < SSO_TESTS.length; i++) {
+    const btn = document.getElementById(`sso-test-${i}`);
+    if (btn) btn.setAttribute(`aria-pressed`, i === index ? `true` : `false`);
+  }
+
+  const out = document.getElementById(`sso-test-result`);
+  if (!out) return;
+  out.innerHTML = `
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+      <strong style="font-size: 1rem;">${test.title}</strong>
+      <span class="status-badge ${test.badgeClass}">${test.badge}</span>
+    </div>
+    <p style="font-size: 0.9375rem;">${test.action}</p>
+    <p style="font-size: 0.875rem; color: var(--on-surface-variant);"><strong>Impatto sul piano:</strong> ${test.impact}</p>
+  `;
+}
+
+function selectRecovery(index) {
+  const rec = RECOVERY_SCENARIOS[index];
+  if (!rec) return;
+
+  for (let i = 0; i < RECOVERY_SCENARIOS.length; i++) {
+    const btn = document.getElementById(`rec-btn-${i}`);
+    if (btn) btn.setAttribute(`aria-pressed`, i === index ? `true` : `false`);
+  }
+
+  const out = document.getElementById(`recovery-detail`);
+  if (!out) return;
+  out.innerHTML = `
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm);">
+      <span class="arch-fact-label">Meccanismo attivato</span>
+      <span class="status-badge status-badge--info">${rec.badge}</span>
+    </div>
+    <div class="arch-fact-title">${rec.title}</div>
+    <p class="arch-fact-desc">${rec.desc}</p>
+  `;
+}
+
+function togglePilotSsoOnly() {
+  pilotSsoOnly = !pilotSsoOnly;
+  const btn = document.getElementById(`btn-pilot-sso`);
+  if (btn) {
+    btn.setAttribute(`aria-pressed`, pilotSsoOnly ? `true` : `false`);
+    btn.classList.toggle(`is-active`, pilotSsoOnly);
+  }
+  applyComponentFilters();
+}
+
+function resetComponentFilters() {
+  const t = document.getElementById(`filter-type`);
+  const p = document.getElementById(`filter-pillar`);
+  const s = document.getElementById(`filter-status`);
+  const q = document.getElementById(`filter-search`);
+  if (t) t.value = `all`;
+  if (p) p.value = `all`;
+  if (s) s.value = `all`;
+  if (q) q.value = ``;
+  pilotSsoOnly = false;
+  const btn = document.getElementById(`btn-pilot-sso`);
+  if (btn) {
+    btn.setAttribute(`aria-pressed`, `false`);
+    btn.classList.remove(`is-active`);
+  }
+  applyComponentFilters();
+}
+
+function selectComponent(id) {
+  selectedComponentId = id;
+  applyComponentFilters();
+}
+
+function statusBadgeClass(status) {
+  if (status === `ready`) return `status-badge--positive`;
+  if (status === `to-build`) return `status-badge--warning`;
+  return `status-badge--neutral`;
+}
+
+function typeBadgeClass(type) {
+  if (type === `hardware`) return `status-badge--info`;
+  if (type === `pki`) return `status-badge--gold`;
+  return `status-badge--neutral`;
+}
+
+function applyComponentFilters() {
+  const typeVal = (document.getElementById(`filter-type`) || {}).value || `all`;
+  const pillarVal = (document.getElementById(`filter-pillar`) || {}).value || `all`;
+  const statusVal = (document.getElementById(`filter-status`) || {}).value || `all`;
+  const searchVal = ((document.getElementById(`filter-search`) || {}).value || ``).trim().toLowerCase();
+
+  const filtered = COMPONENTS.filter(function(item) {
+    if (typeVal !== `all` && item.type !== typeVal) return false;
+    if (pillarVal !== `all` && item.pillar !== pillarVal) return false;
+    if (statusVal !== `all` && item.status !== statusVal) return false;
+    if (pilotSsoOnly && !item.pilotSso) return false;
+    if (searchVal) {
+      const hay = `${item.name} ${item.summary} ${item.details} ${item.pillarLabel}`.toLowerCase();
+      if (hay.indexOf(searchVal) === -1) return false;
+    }
+    return true;
+  });
+
+  // Update KPI counters
+  const kpiTotal = document.getElementById(`kpi-total`);
+  const kpiHw = document.getElementById(`kpi-hw`);
+  const kpiSw = document.getElementById(`kpi-sw`);
+  const kpiReady = document.getElementById(`kpi-ready`);
+
+  if (kpiTotal) kpiTotal.textContent = String(filtered.length);
+  if (kpiHw) kpiHw.textContent = String(filtered.filter(function(x) { return x.type === `hardware`; }).length);
+  if (kpiSw) kpiSw.textContent = String(filtered.filter(function(x) { return x.type !== `hardware`; }).length);
+  if (kpiReady) kpiReady.textContent = String(filtered.filter(function(x) { return x.status === `ready`; }).length);
+
+  // Ensure valid selection inside filtered set
+  const selectedStillVisible = filtered.some(function(x) { return x.id === selectedComponentId; });
+  if (!selectedStillVisible && filtered.length > 0) {
+    selectedComponentId = filtered[0].id;
+  }
+
+  const grid = document.getElementById(`components-grid`);
+  if (!grid) return;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `
+      <div class="empty-state">
+        <strong style="font-size: 1.05rem;">Nessun componente corrisponde ai filtri selezionati</strong>
+        <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">
+          Prova ad ampliare i criteri di ricerca o a disattivare il filtro «Solo perimetro Pilota SSO».
+        </p>
+        <button type="button" class="btn btn-primary" onclick="resetComponentFilters()">Ripristina tutti i filtri</button>
+      </div>
+    `;
+    renderInspector(null);
+    return;
+  }
+
+  grid.innerHTML = filtered.map(function(item) {
+    const isSelected = item.id === selectedComponentId;
+    return `
+      <button type="button" class="comp-card" aria-pressed="${isSelected ? `true` : `false`}" onclick="selectComponent('${item.id}')">
+        <div class="comp-card-top">
+          <span class="status-badge ${typeBadgeClass(item.type)}">${item.typeLabel}</span>
+          <span class="status-badge ${statusBadgeClass(item.status)}">${item.statusLabel}</span>
+        </div>
+        <div class="comp-card-name">${item.name}</div>
+        <div class="comp-card-sub">${item.summary}</div>
+        <div class="comp-card-tags">
+          <span class="dossier-meta">${item.pillarLabel}</span>
+          ${item.pilotSso ? `<span class="dossier-pill">Pilota SSO</span>` : ``}
+        </div>
+      </button>
+    `;
+  }).join(``);
+
+  const activeItem = filtered.find(function(x) { return x.id === selectedComponentId; }) || filtered[0];
+  renderInspector(activeItem);
+}
+
+function renderInspector(item) {
+  const panel = document.getElementById(`component-inspector`);
+  if (!panel) return;
+
+  if (!item) {
+    panel.innerHTML = `
+      <span class="index-num">DETTAGLIO COMPONENTE</span>
+      <p style="color: var(--on-surface-variant); font-size: 0.9375rem;">
+        Seleziona un componente dalla griglia per visualizzarne ruolo tecnico, dipendenze e inclusione nel primo Pilota SSO.
+      </p>
+    `;
+    return;
+  }
+
+  panel.innerHTML = `
+    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-xs);">
+      <span class="index-num">SCHEDA COMPONENTE</span>
+      <span class="status-badge ${statusBadgeClass(item.status)}">${item.statusLabel}</span>
+    </div>
+    <h3 style="font-size: 1.375rem; line-height: 1.2;">${item.name}</h3>
+    <p style="font-size: 0.9375rem; color: var(--on-surface-variant);">${item.details}</p>
+
+    <div class="inspector-kv">
+      <div class="inspector-row">
+        <span class="inspector-key">Categoria</span>
+        <span class="inspector-val">${item.typeLabel}</span>
+      </div>
+      <div class="inspector-row">
+        <span class="inspector-key">Pilastro di riferimento</span>
+        <span class="inspector-val">${item.pillarLabel}</span>
+      </div>
+      <div class="inspector-row">
+        <span class="inspector-key">Primo Pilota SSO</span>
+        <span class="inspector-val">${item.pilotSso ? `Incluso nel perimetro minimo pilota` : `Non richiesto per il pilota SSO (o di altro pilastro)`}</span>
+      </div>
+      <div class="inspector-row">
+        <span class="inspector-key">Dipendenza / Prerequisito</span>
+        <span class="inspector-val">${item.dependency}</span>
+      </div>
+    </div>
+  `;
+}
+
+// Initial hydration
+document.addEventListener(`DOMContentLoaded`, function() {
+  setArchMode(`current`);
+  selectP2Step(0);
+  updatePayloadPreview();
+  selectSsoTest(0);
+  selectRecovery(0);
+  applyComponentFilters();
+});
+</script>
+
+<script>
+// Rende i tre pilastri a fisarmonica: panoramica in cima, dettaglio a richiesta.
+(function () {
+  function initAccordion() {
+    document.querySelectorAll('.pillar-block').forEach(function (block) {
+      var header = block.querySelector('.pillar-header');
+      if (!header) return;
+
+      var body = document.createElement('div');
+      body.className = 'pillar-body';
+      while (header.nextSibling) { body.appendChild(header.nextSibling); }
+      block.appendChild(body);
+      block.classList.add('is-collapsible');
+
+      var hint = document.createElement('span');
+      hint.className = 'deepen-hint';
+      header.appendChild(hint);
+
+      header.setAttribute('role', 'button');
+      header.tabIndex = 0;
+
+      var open = false; // tutti chiusi: la pagina apre come panoramica
+      function render() {
+        block.classList.toggle('is-open', open);
+        hint.textContent = open ? 'Chiudi ▴' : 'Approfondisci ▾';
+        header.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      header.addEventListener('click', function () { open = !open; render(); });
+      header.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open = !open; render(); }
+      });
+      render();
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAccordion);
+  } else {
+    initAccordion();
+  }
+})();
+</script>
+
+</body>
+</html>
